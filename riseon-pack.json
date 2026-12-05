@@ -6,6 +6,11 @@
       "name": "com.riseon.achievement",
       "path": "Core",
       "namespace": "RiseOn.Achievement"
+    },
+    {
+      "name": "com.riseon.achievement.cloud",
+      "path": "Cloud",
+      "namespace": "RiseOn.Achievement.Cloud"
     }
   ]
 }

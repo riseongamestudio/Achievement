@@ -1,1 +1,1 @@
-Dành cho người tích hợp: cài gói `com.riseon.achievement` tại [Core](Core/README.md). Cloud/ dành cho gói sau. Người đóng góp đọc [CONTRIBUTING](CONTRIBUTING.md).
+Dành cho người tích hợp: cài gói thành tựu local `com.riseon.achievement` tại [Core](Core/README.md); thêm `com.riseon.achievement.cloud` tại [Cloud](Cloud/README.md) để đồng bộ qua Auth lên Play Games hoặc Game Center. Người đóng góp đọc [CONTRIBUTING](CONTRIBUTING.md).
