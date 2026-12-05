@@ -1,0 +1,1 @@
+Dành cho người tích hợp: cài gói `com.riseon.achievement` tại [Core](Core/README.md). Cloud/ dành cho gói sau. Người đóng góp đọc [CONTRIBUTING](CONTRIBUTING.md).

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "repository": "riseongamestudio/Achievement",
+  "packages": [
+    {
+      "name": "com.riseon.achievement",
+      "path": "Core",
+      "namespace": "RiseOn.Achievement"
+    }
+  ]
+}
