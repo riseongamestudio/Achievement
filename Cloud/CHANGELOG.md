@@ -4,6 +4,8 @@ Dành cho dev game và người bảo trì package; cấu trúc theo Keep a Chan
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Thêm
 
 - Dev đồng bộ commit/import của Achievement qua Auth SignedIn sau boot, với receipt metadata, owner/generation, retry mốc tuyệt đối và lỗi từng key.

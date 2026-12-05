@@ -1,5 +1,7 @@
 param([string]$Dotnet = 'dotnet', [switch]$Check)
 $ErrorActionPreference = 'Stop'
+$sdk = & $Dotnet --version
+if ($LASTEXITCODE -ne 0 -or $sdk.Trim() -ne '9.0.321') { throw "Analyzer requires .NET SDK 9.0.321; selected: $sdk" }
 $root = Split-Path $PSScriptRoot -Parent
 & $Dotnet build "$PSScriptRoot/RiseOn.Achievement.Cloud.Generator.csproj" -c Release -p:RestoreLockedMode=true
 if ($LASTEXITCODE -ne 0) { throw 'Analyzer build failed.' }

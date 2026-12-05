@@ -27,7 +27,7 @@ Dev Windows dùng Android và Editor simulation mà không cần cài Apple SDK.
 
 ## Cài đặt
 
-Dev checkout thêm `"com.riseon.achievement.cloud": "file:D:/Unity/Projects/Achievement/Cloud"` vào dependencies. Dev dùng cấu hình registry sau khi người phát hành đã phục vụ version tương ứng; scope cụ thể cho mirror Google ưu tiên hơn scope rộng của OpenUPM.
+Dev cài Achievement.Cloud từ registry bằng cấu hình sau; scope cụ thể cho mirror Google ưu tiên hơn scope rộng của OpenUPM.
 
 <!-- riseon:self-install -->
 ```json
@@ -41,7 +41,7 @@ Dev checkout thêm `"com.riseon.achievement.cloud": "file:D:/Unity/Projects/Achi
 ```
 <!-- /riseon:self-install -->
 
-Dev lấy source Git bằng `https://github.com/riseongamestudio/Achievement.git?path=/Cloud`. Dev iOS thêm `com.apple.unityplugin.gamekit` 4.1.0 và `com.apple.unityplugin.core` 3.3.0 từ mirror đã kiểm hoặc artifact release 27.0 đã build; version pin không tự chứng minh registry đang phục vụ artifact đó.
+Dev lấy source Git bằng `https://github.com/riseongamestudio/Achievement.git?path=/Cloud`. Người bảo trì thử checkout local bằng `file:D:/Unity/Projects/Achievement/Cloud`. Dev iOS thêm `com.apple.unityplugin.gamekit` 4.1.0 và `com.apple.unityplugin.core` 3.3.0 từ mirror đã kiểm hoặc artifact release 27.0 đã build; version pin không tự chứng minh registry đang phục vụ artifact đó.
 
 ## Tổng quan
 
