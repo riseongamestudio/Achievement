@@ -1,0 +1,1 @@
+Dành cho người bảo trì: chạy `dotnet run --project Tests/AnalyzerChecks.csproj -c Release`, rồi build Release và chép RiseOnAchievementCloudGenerator.dll vào `Analyzer/`. Analyzer dùng Roslyn 4.3.1; ROAC001 chỉ áp dụng assembly tham chiếu Cloud. Pragma cục bộ phải ghi lý do khi cần API reveal/reset ngoài phạm vi pack.

@@ -1,0 +1,22 @@
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
+using RiseOn.Auth;
+using RiseOn.Bootstrapper;
+namespace RiseOn.Achievement.Cloud {
+    public sealed class AchievementCloudBootStep : BootStep {
+        internal AchievementCloudBootStep() { }
+        internal enum Stage { Bind }
+        private readonly BootStepSettings defaults = AchievementCloudSettings.DefaultBoot();
+        public override BootStepSettings Settings => AchievementCloudSettings.Current != null ? AchievementCloudSettings.Current.boot : defaults;
+        public override UnityEngine.Object SettingsOwner => AchievementCloudSettings.Current;
+        public override void Declare(BootDeclaration declaration) { declaration.Requires(AchievementSdk.Boot); declaration.Requires(AuthSdk.Boot); declaration.Stages<Stage>(); }
+        public override Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
+            context?.Begin(Stage.Bind);
+            if (token.IsCancellationRequested) return Task.FromResult(BootResult.Canceled("Achievement.Cloud boot canceled."));
+            var result = AchievementCloudSdk.Open();
+            if (!result.IsSuccess) return Task.FromResult(BootResult.Failed(new BootFailure("RiseOn.Achievement.Cloud", result.Code.ToString(), "Bind", "Platform achievements could not be prepared", result.ToString(), Array.Empty<BootAction>(), exception: result.Error)));
+            return Task.FromResult(AuthSdk.State.Status is AuthStatus.SignedIn ? BootResult.Succeeded("Achievement.Cloud") : BootResult.Degraded("Local achievements remain available.", true));
+        }
+    }
+}

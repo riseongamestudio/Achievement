@@ -1,0 +1,17 @@
+{
+  "name": "RiseOn.Achievement.Cloud.PlayTests",
+  "rootNamespace": "RiseOn.Achievement.Cloud.PlayTests",
+  "references": [
+    "RiseOn.Achievement.Cloud",
+    "RiseOn.Achievement",
+    "RiseOn.Auth",
+    "RiseOn.Data"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}

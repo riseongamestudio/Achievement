@@ -1,0 +1,30 @@
+{
+  "name": "RiseOn.Achievement.Cloud.GameKit",
+  "rootNamespace": "RiseOn.Achievement.Cloud.GameKit",
+  "references": [
+    "RiseOn.Achievement.Cloud",
+    "RiseOn.Auth",
+    "Apple.GameKit",
+    "Apple.Core"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "ACHIEVEMENT_CLOUD_SUPPORT_GAMEKIT",
+    "ACHIEVEMENT_CLOUD_SUPPORT_APPLE_CORE"
+  ],
+  "includePlatforms": [
+    "iOS"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.apple.unityplugin.gamekit",
+      "expression": "[4.1.0,4.2.0)",
+      "define": "ACHIEVEMENT_CLOUD_SUPPORT_GAMEKIT"
+    },
+    {
+      "name": "com.apple.unityplugin.core",
+      "expression": "[3.3.0,3.4.0)",
+      "define": "ACHIEVEMENT_CLOUD_SUPPORT_APPLE_CORE"
+    }
+  ]
+}

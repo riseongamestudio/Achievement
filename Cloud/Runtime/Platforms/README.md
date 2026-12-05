@@ -1,0 +1,1 @@
+Dành cho người bảo trì: Auth xác thực và giữ listener; adapter Cloud chỉ report/load/show. Android giữ activity/proxy tới callback, release AchievementBuffer trong finally; GameKit giữ NSArray/achievement/description/controller qua await, chép ảnh managed rồi dispose. UI Closed dùng callback thực; kết quả phiên cũ không ACK phiên mới.

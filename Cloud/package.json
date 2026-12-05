@@ -1,0 +1,26 @@
+{
+  "name": "com.riseon.achievement.cloud",
+  "version": "1.0.0",
+  "displayName": "RiseOn Achievement.Cloud",
+  "description": "Committed local achievements synchronized to Play Games and Game Center.",
+  "unity": "6000.3",
+  "author": {
+    "name": "RiseOn"
+  },
+  "dependencies": {
+    "com.riseon.achievement": "1.0.0",
+    "com.riseon.auth": "1.0.0",
+    "com.riseon.bootstrapper": "2.0.0",
+    "com.riseon.debug": "2.0.0",
+    "com.riseon.utils": "5.0.0",
+    "com.google.play.games": "2.3.0",
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Achievement.git",
+    "directory": "Cloud"
+  },
+  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/main/Cloud/README.md"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "RiseOn.Achievement.Cloud.Editor",
+  "rootNamespace": "RiseOn.Achievement.Cloud.Editor",
+  "references": [
+    "RiseOn.Achievement.Cloud",
+    "RiseOn.Achievement",
+    "RiseOn.Auth",
+    "RiseOn.Data",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Utils.Editor",
+    "LitMotion",
+    "LitMotion.Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

@@ -1,0 +1,57 @@
+﻿using System;
+using System.Collections;
+using System.Linq;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using RiseOn.Achievement.Cloud.Editor;
+using RiseOn.Auth;
+using RiseOn.Data;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using UnityEditor;
+using System.Reflection;
+using RiseOn.Bootstrapper;
+namespace RiseOn.Achievement.Cloud.Tests {
+    public sealed class CloudSimulationTests {
+        [InitializeOnLoadMethod] private static void ConfigureTestBoot() {
+            if (SessionState.GetBool("AchievementCloud.IsolatedSimulation", false)) typeof(BootSdk).GetField("testMarker", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, (Func<bool>)(() => true));
+        }
+        [UnityTest] public IEnumerator AuthAndLocalFixtureDriveSimulation() {
+            SessionState.SetBool("AchievementCloud.IsolatedSimulation", true);
+            yield return new EnterPlayMode();
+            var task = Check(); while (!task.IsCompleted) yield return null;
+            var error = task.Exception?.GetBaseException();
+            AchievementCloudSdk.Shutdown();
+            typeof(AuthSdk).GetMethod("Shutdown", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+            SessionState.SetBool("AchievementCloud.IsolatedSimulation", false);
+            yield return new ExitPlayMode();
+            var editor = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "RiseOn.Auth.Editor");
+            editor.GetType("RiseOn.Auth.Editor.AuthSimulation").GetMethod("Install", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+            if (error != null) throw error;
+            static async Task Check() {
+                // Auth's overlay is a separate package view; this fixture exercises its real session without that view.
+                typeof(AuthSdk).GetField("editorStarted", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, null);
+                Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
+                Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
+                Assert.IsTrue((await AuthSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
+                Assert.AreEqual(AuthStatus.SignedIn, AuthSdk.State.Status);
+                var key = (ProgressAchievementKey)AchievementSdk.Load().Entries.First(value => value.Key is ProgressAchievementKey).Key;
+                Assert.IsTrue((await AchievementSdk.IncrementAsync(key, Math.Min(2, key.Target))).IsSuccess);
+                var fixture = CloudSimulationSettings.instance; var previous = fixture.outcome; fixture.outcome = CloudScenario.Success;
+                using var simulation = new CloudSimulation();
+                try {
+                    var mapping = new CloudMapping(key.Id, key.Target, key.Schema, "simulation.fixture", "simulation.fixture");
+                    Assert.IsTrue((await simulation.Report(mapping, 2, false)).IsSuccess);
+                    var loaded = await simulation.Load(true); Assert.AreEqual("EditorSimulation", loaded.values.First().Source);
+                    var showing = simulation.Show(); Assert.AreEqual(CloudCode.Busy, (await simulation.Show()).Code);
+                    var host = GameObject.Find("Achievement.Cloud simulation (Editor only)"); Assert.IsNotNull(host);
+                    var document = host.GetComponent<UIDocument>(); Assert.IsNotNull(document); Assert.AreEqual(31000, document.panelSettings.sortingOrder);
+                    Assert.IsNotNull(document.rootVisualElement.Q<Button>());
+                    // Dispose ends the pending native-like waiter and releases owned UI resources.
+                    simulation.Dispose(); Assert.AreEqual(CloudCode.Stopped, (await showing).Code);
+                } finally { fixture.outcome = previous; }
+            }
+        }
+    }
+}

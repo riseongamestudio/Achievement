@@ -1,0 +1,15 @@
+{
+  "name": "RiseOn.Achievement.Cloud",
+  "rootNamespace": "RiseOn.Achievement.Cloud",
+  "references": [
+    "RiseOn.Achievement",
+    "RiseOn.Auth",
+    "RiseOn.Data",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Debug",
+    "RiseOn.Debug.Tools"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ]
+}

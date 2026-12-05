@@ -1,0 +1,1 @@
+Dành cho người bảo trì: receipt chỉ chứa owner hash và high-water ACK của mapping hiện tại cho mỗi key/platform. Pack encode receipt trong bộ nhớ; DataSdk.UpdateMetadataAsync sở hữu persistence/CAS. Import không chuyển snapshot treo sang dispatch mới. ACK chụp mốc local, không ghi exact steps ngược từ platform.

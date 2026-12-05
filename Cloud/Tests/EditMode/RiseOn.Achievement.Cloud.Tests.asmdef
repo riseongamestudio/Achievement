@@ -1,0 +1,23 @@
+{
+  "name": "RiseOn.Achievement.Cloud.Tests",
+  "rootNamespace": "RiseOn.Achievement.Cloud.Tests",
+  "references": [
+    "RiseOn.Achievement.Cloud",
+    "RiseOn.Achievement.Cloud.Editor",
+    "RiseOn.Achievement",
+    "RiseOn.Auth",
+    "RiseOn.Data",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Utils.Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}
