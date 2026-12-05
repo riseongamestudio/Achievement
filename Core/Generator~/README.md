@@ -1,0 +1,1 @@
+Dành cho người bảo trì: Apply sinh DataSlotAttribute trong assembly RiseOn.Achievement.Generated. Source generator của Data tạo typed DataKey và đăng ký DataCatalog. Generator của Bootstrapper và Debug sinh metadata cho BootStep/DebugElement; lõi không có SDK native để cần analyzer native riêng.

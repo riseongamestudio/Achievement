@@ -1,0 +1,10 @@
+{
+  "name": "RiseOn.Achievement.Requirements",
+  "rootNamespace": "RiseOn.Achievement.Requirements",
+  "includePlatforms": [
+    "Editor"
+  ],
+  "references": [],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}

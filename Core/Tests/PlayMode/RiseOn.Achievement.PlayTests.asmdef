@@ -1,0 +1,22 @@
+{
+  "name": "RiseOn.Achievement.PlayTests",
+  "rootNamespace": "RiseOn.Achievement.PlayTests",
+  "references": [
+    "RiseOn.Achievement",
+    "RiseOn.Data",
+    "RiseOn.Bootstrapper"
+  ],
+  "includePlatforms": [],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "autoReferenced": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Newtonsoft.Json.dll"
+  ]
+}

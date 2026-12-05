@@ -1,0 +1,26 @@
+{
+  "name": "RiseOn.Achievement.Tests",
+  "rootNamespace": "RiseOn.Achievement.Tests",
+  "references": [
+    "RiseOn.Achievement",
+    "RiseOn.Achievement.Editor",
+    "RiseOn.Data",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Utils.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "autoReferenced": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Newtonsoft.Json.dll"
+  ]
+}

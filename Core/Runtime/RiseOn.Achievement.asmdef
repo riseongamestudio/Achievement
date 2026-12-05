@@ -1,0 +1,16 @@
+{
+  "name": "RiseOn.Achievement",
+  "rootNamespace": "RiseOn.Achievement",
+  "references": [
+    "RiseOn.Data",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Debug",
+    "RiseOn.Debug.Tools",
+    "RiseOn.Utils"
+  ],
+  "includePlatforms": [],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "autoReferenced": true
+}

@@ -1,0 +1,127 @@
+# RiseOn Achievement
+
+Dành cho lập trình viên Unity: `com.riseon.achievement` quản lý thành tựu local, lưu trạng thái qua RiseOn Data và cung cấp typed key để game tự vẽ giao diện.
+
+## Mục lục
+
+- [Yêu cầu](#yêu-cầu)
+- [Cài đặt](#cài-đặt)
+- [Tổng quan](#tổng-quan)
+- [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
+- [Đổi tên và migration](#đổi-tên-và-migration)
+- [Công cụ](#công-cụ)
+- [Thành phần](#thành-phần)
+- [Kiểm thử](#kiểm-thử)
+- [Lịch sử thay đổi](#lịch-sử-thay-đổi)
+- [Giấy phép](#giấy-phép)
+
+## Yêu cầu
+
+| Phụ thuộc | Cách có | Người tích hợp dùng cho |
+|---|---|---|
+| Unity 6000.3 | Unity Hub | Chạy pack |
+| Odin Inspector | Asset Store, cài tay | Settings và gate assembly |
+| `com.riseon.data` 1.0.0 | Dependency local trong checkout | Lưu snapshot, queue, backup và import |
+| `com.riseon.bootstrapper` 2.0.0 | Dependency UPM | Boot sau Data |
+| `com.riseon.debug` 2.0.0 | Dependency UPM | Xem tiến độ và gọi mutation khi phát triển |
+| `com.riseon.utils` 5.0.0 | Dependency UPM | Settings, Undo, DeferredSave và CodeRename |
+| `com.riseon.serializables` 2.3.0 | Dependency UPM | Cấu hình BootStep |
+| `com.unity.nuget.newtonsoft-json` 3.2.2 | Dependency Unity UPM | Model trạng thái của Data |
+
+Người tích hợp không cần Auth, Data.Cloud, Play Games hoặc GameKit để dùng lõi local. Người bảo trì thay dependency Data `file:` bằng version registry khi phát hành.
+
+## Cài đặt
+
+Người phát triển từ checkout thêm vào `Packages/manifest.json`:
+
+```json
+"com.riseon.achievement": "file:D:/Unity/Projects/Achievement/Core"
+```
+
+Người cài từ Git dùng `https://github.com/riseongamestudio/Achievement.git?path=/Core`. Người tích hợp cài Odin riêng và cung cấp checkout Data khi dùng manifest phát triển.
+
+Người tích hợp dùng cấu hình registry sau khi version tương ứng đã được phát hành:
+
+<!-- riseon:self-install -->
+```json
+{
+  "scopedRegistries": [
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.annulusgames"] }
+  ],
+  "dependencies": { "com.riseon.achievement": "1.0.0" }
+}
+```
+<!-- /riseon:self-install -->
+
+## Tổng quan
+
+Game gọi `AchievementSdk.UnlockAsync(key)` hoặc `IncrementAsync(progressKey, totalSteps)`. `totalSteps` là **tổng đã đạt**, trong khoảng 0..target; gọi lại cùng mốc hoặc mốc thấp hơn là no-op. Kết quả `CommittedLocal` xác nhận Data đã ghi local. Hủy chờ không rút mutation đã nhận vào hàng đợi.
+
+Game gọi API và dispose subscription trên main thread Unity. Game dùng `Load()` để đọc định nghĩa và trạng thái, dùng `ObserveChanges()` để nhận ngay snapshot hiện tại rồi nhận từng commit, kể cả Data import. Getter không tự boot. Game kiểm `snapshot.Result` trước khi vẽ; lỗi corrupt, I/O và schema được giữ nguyên qua `Result.Data`.
+
+Game dùng `entry.Visible`: thành tựu hidden chưa có tiến độ thì ẩn, có bước đầu tiên thì lộ. Game sở hữu UI danh sách, placeholder, luật gameplay, thưởng và claim. Observer thông báo trạng thái, không phải yêu cầu phát thưởng; snapshot được chọn qua Data import có thể thấp hơn snapshot trước và không được merge tự động.
+
+## Hướng dẫn nhanh
+
+1. Người tích hợp mở **Project Settings > RiseOn > Achievement**, bấm **Create settings**, thêm các row `FirstWin` (target 1) và `WinTen` (target 10), rồi bấm **Apply**. Catalog rỗng cũng hợp lệ.
+2. Sau khi Unity compile, người tích hợp mở **Data**, bấm **Apply** để Data sinh preservation cho model tiêu dùng. Data tự nhận một slot `AchievementState`; game không khai thêm key lưu.
+3. Người tích hợp thêm `AchievementSdk.Boot` vào boot plan. Bootstrapper tự yêu cầu `DataSdk.Boot` trước bước này.
+4. Game dùng typed keys do Apply sinh:
+
+```csharp
+using RiseOn.Achievement;
+using RiseOn.Achievement.Generated;
+
+var unlocked = await AchievementSdk.UnlockAsync(AchievementKeys.FirstWin);
+var progressed = await AchievementSdk.IncrementAsync(AchievementKeys.WinTen, 4);
+if (!progressed.IsSuccess) UnityEngine.Debug.LogError(progressed);
+
+var subscription = AchievementSdk.ObserveChanges(change => {
+    if (!change.Snapshot.Result.IsSuccess) return;
+    foreach (var entry in change.Snapshot.Entries) {
+        // Draw the committed state. Rewards belong to gameplay.
+    }
+});
+// Dispose on the main thread when the view closes.
+subscription.Dispose();
+```
+
+Người cài Data.Cloud chọn generated DataKey `RiseOn.Data.Generated.RiseOn_Achievement_Generated.DataKeys.AchievementState` trong settings Data.Cloud rồi Apply bindings. Game tiếp tục quan sát API local này; Data.Cloud không cần biết quy tắc thành tựu.
+
+## Đổi tên và migration
+
+Người chỉnh catalog đổi tên row rồi bấm **Preview renames > Refactor usages and Apply**. Tool dùng Utils CodeRename và kiểm semantic ở các nhánh điều kiện; GUID định nghĩa và GUID slot Data giữ nguyên. Người muốn hoàn tác refactor dùng **Revert names** để reverse-refactor; Undo phần settings riêng khiến artifacts stale và cần Apply đúng tên.
+
+Người xóa row xem danh sách usages và trạng thái trước khi xác nhận. Tool yêu cầu gỡ usages trước và giữ dữ liệu đã lưu. Người thay target/schema thực hiện migration explicit qua snapshot `AchievementState` và `DataSdk.ImportAsync`; giữ GUID, cập nhật `AchievementProgress.Target/Schema`, chọn quy tắc chuyển `Steps`, kiểm kết quả import rồi boot lại. Pack trả `MigrationRequired` khi trạng thái lưu không khớp; pack không tự scale/reset progress.
+
+## Công cụ
+
+Người phát triển dùng **RiseOn > Achievement > Simulation**, bấm **Open local fixture** rồi thử Unlock/Set total bằng cùng API local. Fixture dùng store Editor của Data tại `Library/RiseOn/DataSimulation`; nút **Reset Achievement fixture** chỉ reset slot Achievement sau xác nhận. Người đang Play dùng panel **Achievement / Local achievements** của Debug.
+
+Người sửa source/artifacts xem Issues đầu trang; build chặn catalog chưa Apply hoặc artifacts bị sửa ngoài. Import, mở trang và build không tự sinh code hay sửa cấu hình. Người phát triển có thể thu hẹp settings xuống 300–360 px, dùng Ctrl+Z và Alt+click foldout.
+
+## Thành phần
+
+| Người đọc | Thành phần | Mục đích |
+|---|---|---|
+| Game | [AchievementSdk](Runtime/AchievementSdk.cs) | Boot, đọc, mutation và subscribe |
+| Game và người làm migration | [Contracts](Runtime/Contracts/README.md) | Typed keys, result và JSON model |
+| Người bảo trì | [Catalog](Runtime/Catalog/README.md) | Generated keys và slot Data |
+| Người bảo trì | [State](Runtime/State/README.md) | Queue, phiên bản và observer |
+| Người bảo trì | [Generator](Generator~/README.md) | Tích hợp source generators sẵn có |
+| Người phát triển | [Editor](Editor/Settings/AchievementSettingsProvider.cs) | Settings, Apply, rename và simulation |
+
+## Kiểm thử
+
+Người bảo trì thêm `com.riseon.achievement` vào `testables` của project thử có Odin rồi chạy Unity Test Runner EditMode và PlayMode. Test fault injection chỉ thay slot fixture của test trong project thử; người chạy dùng bản chép PackageSandbox, không chạy test trên game đang phát triển. Người kiểm player chạy compile Android/iOS riêng; compile chưa xác nhận IL2CPP/stripping trên thiết bị.
+
+Người kiểm lỗi ghi chạy riêng explicit test `RiseOn.Achievement.FaultTests.AchievementFaultTests.WriteFailureRetainsCommittedProgress` bằng `-testFilter` trong một process Unity mới. Data giữ lỗi write cho Flush diagnostics, nên fixture lỗi ghi kết thúc process sau khi kiểm snapshot và file vẫn nguyên.
+
+## Lịch sử thay đổi
+
+Người nâng cấp đọc [CHANGELOG](CHANGELOG.md).
+
+## Giấy phép
+
+Người phân phối đọc [MIT](LICENSE.md).
