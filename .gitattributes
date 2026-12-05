@@ -11,3 +11,6 @@
 /.riseon-state export-ignore
 /global.json export-ignore
 /global.json.meta export-ignore
+/Cloud/Generator~ export-ignore
+/Cloud/global.json export-ignore
+/Cloud/global.json.meta export-ignore
