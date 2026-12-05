@@ -21,14 +21,14 @@ Dành cho lập trình viên Unity: `com.riseon.achievement` quản lý thành t
 |---|---|---|
 | Unity 6000.3 | Unity Hub | Chạy pack |
 | Odin Inspector | Asset Store, cài tay | Settings và gate assembly |
-| `com.riseon.data` 1.0.0 | Dependency local trong checkout | Lưu snapshot, queue, backup và import |
+| `com.riseon.data` 1.0.0 | Dependency UPM | Lưu snapshot, queue, backup và import |
 | `com.riseon.bootstrapper` 2.0.0 | Dependency UPM | Boot sau Data |
 | `com.riseon.debug` 2.0.0 | Dependency UPM | Xem tiến độ và gọi mutation khi phát triển |
 | `com.riseon.utils` 5.0.0 | Dependency UPM | Settings, Undo, DeferredSave và CodeRename |
-| `com.riseon.serializables` 2.3.0 | Dependency UPM | Cấu hình BootStep |
+| `com.riseon.serializables` 2.3.1 | Dependency UPM | Cấu hình BootStep |
 | `com.unity.nuget.newtonsoft-json` 3.2.2 | Dependency Unity UPM | Model trạng thái của Data |
 
-Người tích hợp không cần Auth, Data.Cloud, Play Games hoặc GameKit để dùng lõi local. Người bảo trì thay dependency Data `file:` bằng version registry khi phát hành.
+Người tích hợp không cần Auth, Data.Cloud, Play Games hoặc GameKit để dùng lõi local. Các dependency RiseOn được cài từ registry theo package.json.
 
 ## Cài đặt
 
@@ -38,9 +38,9 @@ Người phát triển từ checkout thêm vào `Packages/manifest.json`:
 "com.riseon.achievement": "file:D:/Unity/Projects/Achievement/Core"
 ```
 
-Người cài từ Git dùng `https://github.com/riseongamestudio/Achievement.git?path=/Core`. Người tích hợp cài Odin riêng và cung cấp checkout Data khi dùng manifest phát triển.
+Người cài từ Git dùng `https://github.com/riseongamestudio/Achievement.git?path=/Core`. Người tích hợp cài Odin riêng.
 
-Người tích hợp dùng cấu hình registry sau khi version tương ứng đã được phát hành:
+Người tích hợp cài từ registry bằng cấu hình:
 
 <!-- riseon:self-install -->
 ```json

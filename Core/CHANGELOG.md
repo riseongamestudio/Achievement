@@ -4,6 +4,8 @@ Dành cho người tích hợp và bảo trì; định dạng theo Keep a Change
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Thêm
 
 - Người tích hợp cấu hình catalog local, typed keys, GUID bền và generated Data slot bằng Apply.
@@ -18,6 +20,6 @@ Dành cho người tích hợp và bảo trì; định dạng theo Keep a Change
 
 ### Tích hợp
 
-- Người dùng checkout cần Data local; người phát hành đổi dependency `file:` sang version registry.
+- Người tích hợp cài Data 1.0.0 và Serializables 2.3.1 từ registry cùng các dependency trong package.json.
 - Người tích hợp cần Bootstrapper 2.0.0, Debug 2.0.0 và Utils 5.0.0 cho API đang dùng.
 - Người thay target/schema chủ động migrate snapshot qua Data import; không giữ alias API cũ.

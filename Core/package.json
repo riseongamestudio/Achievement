@@ -8,11 +8,11 @@
     "name": "RiseOn"
   },
   "dependencies": {
-    "com.riseon.data": "file:D:/Unity/Projects/Data/Core",
+    "com.riseon.data": "1.0.0",
     "com.riseon.bootstrapper": "2.0.0",
     "com.riseon.debug": "2.0.0",
     "com.riseon.utils": "5.0.0",
-    "com.riseon.serializables": "2.3.0",
+    "com.riseon.serializables": "2.3.1",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
   },
   "repository": {
@@ -20,5 +20,5 @@
     "url": "https://github.com/riseongamestudio/Achievement.git",
     "directory": "Core"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/main/Core/README.md"
+  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement/1.0.0/Core/README.md"
 }
