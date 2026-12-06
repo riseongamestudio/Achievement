@@ -4,7 +4,9 @@ Dành cho dev game và người bảo trì package; cấu trúc theo Keep a Chan
 
 ## [Unreleased]
 
-### Đề xuất 2.0.0
+## [2.0.0] - 2026-12-06
+
+### Thay đổi
 
 - Dev tạo settings mới có mốc Discard ngay từ lúc tạo; dev mở asset chưa có mốc cần Apply một lần.
 
@@ -12,7 +14,7 @@ Dành cho dev game và người bảo trì package; cấu trúc theo Keep a Chan
 - Dev tìm trang con tại **Project Settings > RiseOn > Achievement > Cloud**, dùng Discard cho sửa bindings chưa Apply và chọn Apply/Discard khi rời trang.
 - Dev kiểm desktop/WebGL nhận Unsupported và Boot NotApplicable có lý do; local data/thành tựu tiếp tục dùng được.
 - Dev mở Debug thấy caption bắt đầu bằng động từ; Debug cùng đợt nhóm theo displayName của package.
-- Người phát hành giữ version trong package.json tới bước phát hành; chờ Bootstrapper 3.0.0, Debug 3.0.0, Auth 2.0.0 và dependency nội bộ trong package.json được served. Dev dùng Utils 5.1.1 và Serializables 2.3.1 khi có dependency này.
+- Dev cài các dependency đúng version trong package.json từ registry; dev cài Odin riêng trước khi dùng pack.
 
 ## [1.0.0] - 2026-12-05
 

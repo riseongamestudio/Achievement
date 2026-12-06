@@ -33,7 +33,7 @@ Dev cài các dependency theo bảng; UPM resolve version trong package.json. De
 
 Dev Windows chạy Editor simulation và Android mà không cần Apple SDK. Dev iOS cài Apple packages và native libraries trên Mac theo [Auth](https://github.com/riseongamestudio/Auth#cài-đặt), rồi cấu hình entitlement/container trong Apple Build Settings.
 
-Dev dùng checkout phát triển override dependency cùng đợt bằng `file:`; người phát hành chờ các version đã khai được served trước khi phát hành pack này.
+Dev cài các dependency trong bảng từ registry. Người phát triển checkout local có thể override bằng `file:` trong project thử riêng.
 
 ## Cài đặt
 
@@ -46,7 +46,7 @@ Dev cài Achievement.Cloud từ registry bằng cấu hình sau; scope cụ th�
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games", "com.apple.unityplugin"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.achievement.cloud": "1.0.0" }
+  "dependencies": { "com.riseon.achievement.cloud": "2.0.0" }
 }
 ```
 <!-- /riseon:self-install -->
