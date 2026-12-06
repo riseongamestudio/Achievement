@@ -14,16 +14,26 @@ Dev game dùng `com.riseon.achievement.cloud` để đồng bộ thành tựu đ
 
 ## Yêu cầu
 
-| Phụ thuộc | Dev cài để làm gì |
-|---|---|
-| Unity 6000.3, Odin Inspector + `ODIN_INSPECTOR` | Dev dùng Editor/runtime; mọi asmdef RiseOn đều gate Odin, trừ Requirements báo thiếu Odin. |
-| `com.riseon.achievement` 1.0.0, `com.riseon.auth` 1.0.0 | Dev cấu hình catalog local và kết nối nền tảng; Data được kéo qua lõi. |
-| `com.riseon.bootstrapper` 2.0.0, `com.riseon.debug` 2.0.0, `com.riseon.utils` 5.0.0 | Dev dùng boot, công cụ Settings và Debug hiện hành. |
-| Google Play Games 2.3.0 | Dev Android dùng mirror chính chủ; một EDM4U do UPM resolve. Bridge Java dùng games-v2 22.1.0 cùng baseline Auth. |
-| Apple GameKit 4.1.0 + Core 3.3.0, release 27.0 | Dev iOS cài rõ ràng trên Mac, với native libraries đã build và Apple Build Settings/entitlements đúng. |
-| `com.annulusgames.lit-motion` 2.0.2, `com.unity.nuget.newtonsoft-json` 3.2.2 | Dev dùng mô phỏng UI Editor và tooling/đọc payload Android; dependency được resolve cùng project. |
+Dev cài các dependency theo bảng; UPM resolve version trong package.json. Dev cài Odin riêng trước khi dùng pack.
 
-Dev Windows dùng Android và Editor simulation mà không cần cài Apple SDK. Dev iOS cài Apple SDK trên Mac theo [Auth](https://github.com/riseongamestudio/Auth#cài-đặt); hook Editor native của Apple không hỗ trợ Windows. Dev không tar source Apple chưa build thành artifact để phát hành.
+| Package hoặc công cụ | Version tối thiểu | Cách có | Dev dùng cho |
+|---|---|---|---|
+| Unity | 6000.3 | Unity Hub | Chạy Editor và Player |
+| Odin Inspector | Bản hỗ trợ Unity 6000.3 | Asset Store, cài tay | Mở Settings và bật gate assembly `ODIN_INSPECTOR` |
+| `com.riseon.achievement` | 1.0.1 | UPM, registry RiseOn | Khai catalog và cập nhật thành tựu local |
+| `com.riseon.auth` | 2.0.0 | UPM, registry RiseOn | Dùng phiên Play Games hoặc Game Center |
+| `com.riseon.bootstrapper` | 3.0.0 | UPM, registry RiseOn | Đăng ký bước khởi tạo và kết quả boot |
+| `com.riseon.debug` | 3.0.0 | UPM, registry RiseOn | Nhóm công cụ theo tên pack và kiểm dữ liệu |
+| `com.riseon.utils` | 5.1.1 | UPM, registry RiseOn | Dùng Settings controls, DeferredSave và CodeRename |
+| `com.google.play.games` | 2.3.0 | UPM, registry RiseOn | Gọi Play Games Android; bridge dùng games-v2 22.1.0 |
+| `com.annulusgames.lit-motion` | 2.0.2 | UPM, OpenUPM | Chạy chuyển động giao diện mô phỏng |
+| `com.unity.nuget.newtonsoft-json` | 3.2.2 | UPM, Unity Registry | Đọc và ghi snapshot JSON |
+| `com.apple.unityplugin.gamekit` | 4.1.0 | Dev iOS cài trên macOS theo Auth | Gọi Game Center hoặc saved-game container |
+| `com.apple.unityplugin.core` | 3.3.0 | Dev iOS cài trên macOS theo Auth | Dùng Apple Build Settings và native libraries |
+
+Dev Windows chạy Editor simulation và Android mà không cần Apple SDK. Dev iOS cài Apple packages và native libraries trên Mac theo [Auth](https://github.com/riseongamestudio/Auth#cài-đặt), rồi cấu hình entitlement/container trong Apple Build Settings.
+
+Dev dùng checkout phát triển override dependency cùng đợt bằng `file:`; người phát hành chờ các version đã khai được served trước khi phát hành pack này.
 
 ## Cài đặt
 
@@ -58,7 +68,7 @@ Game tự động được thử đồng bộ khi boot xong, Auth SignedIn trở
 ## Hướng dẫn nhanh
 
 1. Dev Apply catalog và Data preservation của Achievement; cấu hình Auth theo nền tảng.
-2. Dev mở **Project Settings > RiseOn > Achievement.Cloud**, tạo settings, dùng `+` chọn key từ lõi rồi điền Android/iOS ID. Dev có thể tham chiếu constant Android public bằng tên đầy đủ nếu constants nằm trong asmdef; constants thuộc Assembly-CSharp cần được chuyển vào asmdef trước. Dev iOS có một nguồn ID local; tùy chọn GC banners mặc định tắt.
+2. Dev mở **Project Settings > RiseOn > Achievement > Cloud**, tạo settings, dùng `+` chọn key từ lõi rồi điền Android/iOS ID. Dev có thể tham chiếu constant Android public bằng tên đầy đủ nếu constants nằm trong asmdef; constants thuộc Assembly-CSharp cần được chuyển vào asmdef trước. Dev iOS có một nguồn ID local; tùy chọn GC banners mặc định tắt.
 3. Dev bấm **Apply bindings** để sinh source/fingerprint deterministic. Dev sửa source/ID/target bên ngoài sẽ nhận Issues và build guard; mở trang/import/build chỉ kiểm, không tự sửa artifact hay publish console.
 4. Dev đưa `AchievementCloudSdk.Boot` vào boot plan. Gameplay tiếp tục gọi `AchievementSdk.UnlockAsync` hoặc `IncrementAsync(key, totalSteps)`.
 5. Dev dùng Auth simulation để chọn phiên; Achievement/Data cung cấp fixture local. Dev chọn Success/Offline/Quota/LostAcknowledgment tại Simulation, rồi gọi Retry/Load/Show rõ ràng. Mô phỏng không chứng minh native ACK hoặc console binding.
@@ -77,6 +87,12 @@ Game dùng Load để đọc DTO managed gồm definition/state/ảnh với ngu�
 Game Android gửi standard unlock khi target=1, incremental bằng setStepsImmediate(totalSteps), không dùng delta; bridge chặn ID/type/target không khớp dữ liệu PGS và không gửi bước 0. Game iOS gửi `floor(100 × steps / target)` bằng decimal đủ rộng, chỉ 100 khi đủ bước. Game không có Reveal/reset API; native hidden và banner có thể khác hidden local. GC có tùy chọn banner, PGS không có công tắc tương đương được pack hứa hỗ trợ.
 
 Game Show mở PGS achievements intent hoặc GKGameCenterViewController achievements. Result Closed chỉ đến từ callback kết thúc; pack không bịa Presented. UI đang mở trả Busy; cancel waiter không thu hồi UI đã gửi. Editor Show dùng UIDocument, skin Editor, sorting order mặc định 31000 chỉnh được trong Simulation; pack không tạo EventSystem hoặc view prefab cho UI mô phỏng chỉ có trong Editor.
+
+Dev dùng **Discard unapplied binding edits** để khôi phục bindings về lần Apply hoặc lúc tạo settings; cấu hình Boot và simulation được giữ. Dev rời trang khi còn sửa bindings sẽ chọn Apply hoặc Discard. Dev đặt settings tại `Assets/RiseOn/Achievement.Cloud/Resources/`, giữ code Apply tại `Assets/RiseOn/Achievement.Cloud/Generated/`, rồi đưa asset và generated files vào source control.
+
+Dev build desktop/WebGL nhận một lỗi khởi tạo rõ và kết quả `Unsupported`; Boot trả `NotApplicable` cho cloud, cho phép phần local tiếp tục. Validator không chặn Player chỉ vì nền tảng ngoài Android/iOS.
+
+Dev mở asset có sẵn nhưng chưa có mốc Discard cần Apply bindings một lần; dev tạo settings mới có mốc Discard ngay từ lúc tạo.
 
 ## Thành phần
 

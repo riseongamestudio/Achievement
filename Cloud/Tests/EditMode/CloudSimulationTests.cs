@@ -14,6 +14,10 @@ using System.Reflection;
 using RiseOn.Bootstrapper;
 namespace RiseOn.Achievement.Cloud.Tests {
     public sealed class CloudSimulationTests {
+        [TestCase(BuildTarget.StandaloneWindows64)] [TestCase(BuildTarget.WebGL)]
+        public void UnsupportedTargetDoesNotRequireNativeMappingsOrBlockPrebuild(BuildTarget target) {
+            Assert.That(CloudArtifacts.Issues(target).Any(value => value.Blocking), Is.False);
+        }
         [InitializeOnLoadMethod] private static void ConfigureTestBoot() {
             if (SessionState.GetBool("AchievementCloud.IsolatedSimulation", false)) typeof(BootSdk).GetField("testMarker", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, (Func<bool>)(() => true));
         }
@@ -37,11 +41,14 @@ namespace RiseOn.Achievement.Cloud.Tests {
                 Assert.IsTrue((await AuthSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.AreEqual(AuthStatus.SignedIn, AuthSdk.State.Status);
                 var key = (ProgressAchievementKey)AchievementSdk.Load().Entries.First(value => value.Key is ProgressAchievementKey).Key;
-                Assert.IsTrue((await AchievementSdk.IncrementAsync(key, Math.Min(2, key.Target))).IsSuccess);
+                var incremented = await AchievementSdk.IncrementAsync(key, Math.Min(2, key.Target));
+                Assert.IsTrue(incremented.IsSuccess, incremented.ToString());
                 var fixture = CloudSimulationSettings.instance; var previous = fixture.outcome; fixture.outcome = CloudScenario.Success;
+                var stateKey = CloudBinding.StateKey; var mappings = CloudBinding.Mappings; var fingerprint = CloudBinding.Fingerprint; var banner = CloudBinding.Banner;
                 using var simulation = new CloudSimulation();
                 try {
                     var mapping = new CloudMapping(key.Id, key.Target, key.Schema, "simulation.fixture", "simulation.fixture");
+                    CloudBinding.RegisterGenerated(stateKey, new[] { mapping }, fingerprint, banner);
                     Assert.IsTrue((await simulation.Report(mapping, 2, false)).IsSuccess);
                     var loaded = await simulation.Load(true); Assert.AreEqual("EditorSimulation", loaded.values.First().Source);
                     var showing = simulation.Show(); Assert.AreEqual(CloudCode.Busy, (await simulation.Show()).Code);
@@ -50,7 +57,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
                     Assert.IsNotNull(document.rootVisualElement.Q<Button>());
                     // Dispose ends the pending native-like waiter and releases owned UI resources.
                     simulation.Dispose(); Assert.AreEqual(CloudCode.Stopped, (await showing).Code);
-                } finally { fixture.outcome = previous; }
+                } finally { CloudBinding.RegisterGenerated(stateKey, mappings, fingerprint, banner); fixture.outcome = previous; }
             }
         }
     }

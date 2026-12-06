@@ -15,6 +15,7 @@ namespace RiseOn.Achievement.Cloud {
             context?.Begin(Stage.Bind);
             if (token.IsCancellationRequested) return Task.FromResult(BootResult.Canceled("Achievement.Cloud boot canceled."));
             var result = AchievementCloudSdk.Open();
+            if (result.Code is CloudCode.Unsupported) return Task.FromResult(BootResult.NotApplicable(result.Detail, true));
             if (!result.IsSuccess) return Task.FromResult(BootResult.Failed(new BootFailure("RiseOn.Achievement.Cloud", result.Code.ToString(), "Bind", "Platform achievements could not be prepared", result.ToString(), Array.Empty<BootAction>(), exception: result.Error)));
             return Task.FromResult(AuthSdk.State.Status is AuthStatus.SignedIn ? BootResult.Succeeded("Achievement.Cloud") : BootResult.Degraded("Local achievements remain available.", true));
         }

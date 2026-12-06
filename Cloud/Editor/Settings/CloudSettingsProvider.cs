@@ -12,13 +12,28 @@ namespace RiseOn.Achievement.Cloud.Editor {
         private PropertyTree tree;
         private AchievementCloudSettings drawn;
         private Vector2 scroll;
+        private bool pageDrawn;
+        private bool reloading;
+        public override void OnActivate(string searchContext, UnityEngine.UIElements.VisualElement root) { reloading = false; AssemblyReloadEvents.beforeAssemblyReload += Reloading; }
+        private void Reloading() { reloading = true; }
         private string message;
-        internal CloudSettingsProvider() : base("Project/RiseOn/Achievement.Cloud", SettingsScope.Project) { label = "Achievement.Cloud"; }
+        internal CloudSettingsProvider() : base("Project/RiseOn/Achievement/Cloud", SettingsScope.Project) { label = "Achievement.Cloud"; }
         [SettingsProvider] private static SettingsProvider Create() { return new CloudSettingsProvider(); }
-        [MenuItem("RiseOn/Achievement.Cloud/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement.Cloud"); }
-        internal static void CreateAsset() { if (AchievementCloudSettings.Current != null) return; Directory.CreateDirectory(Path.GetDirectoryName(AchievementCloudSettings.AssetPath)); AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<AchievementCloudSettings>(), AchievementCloudSettings.AssetPath); AssetDatabase.SaveAssets(); }
-        public override void OnDeactivate() { tree?.Dispose(); tree = null; }
+        [MenuItem("RiseOn/Achievement.Cloud/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement/Cloud"); }
+        internal static void CreateAsset() { if (AchievementCloudSettings.Current != null) return; Directory.CreateDirectory(Path.GetDirectoryName(AchievementCloudSettings.AssetPath)); var settings = ScriptableObject.CreateInstance<AchievementCloudSettings>(); settings.appliedAuthoring = CloudArtifacts.Authoring(settings); AssetDatabase.CreateAsset(settings, AchievementCloudSettings.AssetPath); AssetDatabase.SaveAssets(); }
+        public override void OnDeactivate() {
+            AssemblyReloadEvents.beforeAssemblyReload -= Reloading;
+            var settings = AchievementCloudSettings.Current;
+            if (pageDrawn && !reloading && CloudArtifacts.HasPending(settings)) {
+                try {
+                    var canDiscard = !string.IsNullOrEmpty(settings.appliedAuthoring);
+                    if (EditorUtility.DisplayDialog("Unapplied Achievement.Cloud bindings", "Apply writes the bindings. Discard restores only unapplied binding edits; scripts, Boot, and simulation settings are unchanged.", "Apply bindings", canDiscard ? "Discard unapplied edits" : "Keep unapplied edits")) CloudArtifacts.Apply(settings);
+                    else if (canDiscard) CloudArtifacts.Discard(settings);
+                } catch (Exception error) { UnityEngine.Debug.LogException(error); }
+            }
+            pageDrawn = false; tree?.Dispose(); tree = null; }
         public override void OnGUI(string searchContext) {
+            pageDrawn = true;
             var previous = EditorGUIUtility.labelWidth; EditorGUIUtility.labelWidth = Mathf.Min(110, EditorGUIUtility.currentViewWidth * .36f);
             scroll = EditorGUILayout.BeginScrollView(scroll);
             if (message != null) EditorGUILayout.HelpBox(message, MessageType.Error);
@@ -48,6 +63,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
                         }
                         tree.GetPropertyAtPath("gameCenterBanner").Draw(new GUIContent("GC banners"));
                         EditorGUILayout.HelpBox("Apply after changing IDs or targets. Old ACKs never cover a new mapping; existing platform achievements cannot be lowered.", MessageType.Info);
+                        if (!string.IsNullOrEmpty(settings.appliedAuthoring) && CloudArtifacts.HasPending(settings) && GUILayout.Button("Discard unapplied binding edits")) { CloudArtifacts.Discard(settings); tree.UpdateTree(); }
                         if (GUILayout.Button("Apply bindings")) Run(this, () => CloudArtifacts.Apply(settings));
                         if (GUILayout.Button("Open core catalog")) SettingsService.OpenProjectSettings("Project/RiseOn/Achievement");
                     }

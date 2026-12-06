@@ -22,6 +22,19 @@ namespace RiseOn.Achievement.Cloud.Editor {
             internal long target;
             internal int schema;
         }
+        internal static string Authoring(AchievementCloudSettings settings) {
+            var serialized = Newtonsoft.Json.Linq.JObject.Parse(UnityEngine.JsonUtility.ToJson(settings));
+            var authoring = new Newtonsoft.Json.Linq.JObject();
+            foreach (var field in new[] { "mappings", "gameCenterBanner" }) authoring[field] = serialized[field]?.DeepClone();
+            return authoring.ToString(Newtonsoft.Json.Formatting.None);
+        }
+        internal static bool HasPending(AchievementCloudSettings settings) { return settings != null && Authoring(settings) != settings.appliedAuthoring; }
+        internal static void Discard(AchievementCloudSettings settings) {
+            if (string.IsNullOrEmpty(settings.appliedAuthoring)) throw new InvalidOperationException("Apply the initial catalog before discarding edits.");
+            Undo.RecordObject(settings, "Discard unapplied authoring edits");
+            UnityEngine.JsonUtility.FromJsonOverwrite(settings.appliedAuthoring, settings);
+            EditorUtility.SetDirty(settings); DeferredSave.Request(settings);
+        }
         internal static CoreKey[] Keys() {
             var core = AssetDatabase.LoadAssetAtPath<ScriptableObject>(CorePath);
             if (core == null) return Array.Empty<CoreKey>();
@@ -67,6 +80,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
         }
         internal static List<SettingsIssue> Issues(BuildTarget target) {
             var issues = new List<SettingsIssue>(); var settings = AchievementCloudSettings.Current;
+            if (target is not (BuildTarget.Android or BuildTarget.iOS)) { issues.Add(SettingsIssue.Info("Achievement.Cloud returns Unsupported on this Player target; local achievements remain available.", "Open Achievement", () => SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"))); return issues; }
             if (settings == null) { issues.Add(new(BuildTarget.NoTarget, true, "Create cloud mappings after applying the core Achievement catalog.", "Create settings", CloudSettingsProvider.CreateAsset)); return issues; }
             Exception failure = null; (byte[] source, byte[] assembly, string fingerprint) generated = default;
             try { generated = Generate(settings); } catch (Exception error) { failure = error; }
@@ -99,7 +113,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
                 for (var i = 0; i < paths.Length; i++) File.WriteAllBytes(paths[i] + ".staged", bytes[i]);
                 AssetDatabase.StartAssetEditing(); editing = true;
                 for (var i = 0; i < paths.Length; i++) { if (File.Exists(paths[i])) File.Replace(paths[i] + ".staged", paths[i], null); else File.Move(paths[i] + ".staged", paths[i]); }
-                Undo.RecordObject(settings, "Apply Achievement.Cloud bindings"); settings.fingerprint = generated.fingerprint; EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings);
+                Undo.RecordObject(settings, "Apply Achievement.Cloud bindings"); settings.fingerprint = generated.fingerprint; settings.appliedAuthoring = Authoring(settings); EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings);
             } catch (Exception error) {
                 var failures = new List<Exception> { error };
                 for (var i = 0; i < paths.Length; i++) try { if (old[i] == null) File.Delete(paths[i]); else File.WriteAllBytes(paths[i], old[i]); File.Delete(paths[i] + ".staged"); } catch (Exception restore) { failures.Add(restore); }

@@ -4,7 +4,7 @@ using RiseOn.Debug;
 using UnityEngine.UIElements;
 namespace RiseOn.Achievement.Cloud {
     public static partial class AchievementCloudSdk {
-        [DebugElement("Achievement.Cloud / Pending achievements")]
+        [DebugElement("Inspect pending achievements")]
         private static VisualElement DebugCloud() {
             var view = new VisualElement(); var rows = new Label(); view.Add(rows);
             rows.schedule.Execute(() => {
