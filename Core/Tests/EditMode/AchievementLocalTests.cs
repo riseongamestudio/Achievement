@@ -27,7 +27,7 @@ namespace RiseOn.Achievement.Tests {
 #pragma warning restore RODA001
             DataCatalog.RegisterGenerated(state);
             var boot = await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None);
-            Assert.IsTrue(boot.AllowsDependents, boot.Reason);
+            Assert.IsTrue(boot.AllowsDependents, boot.Failure?.Message ?? boot.Reason);
             AchievementCatalog.RegisterGenerated(state, new AchievementKey[] { win, ten, maximum });
         }); }
 

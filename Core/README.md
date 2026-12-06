@@ -17,18 +17,20 @@ Dành cho lập trình viên Unity: `com.riseon.achievement` quản lý thành t
 
 ## Yêu cầu
 
-| Phụ thuộc | Cách có | Người tích hợp dùng cho |
-|---|---|---|
-| Unity 6000.3 | Unity Hub | Chạy pack |
-| Odin Inspector | Asset Store, cài tay | Settings và gate assembly |
-| `com.riseon.data` 1.0.0 | Dependency UPM | Lưu snapshot, queue, backup và import |
-| `com.riseon.bootstrapper` 2.0.0 | Dependency UPM | Boot sau Data |
-| `com.riseon.debug` 2.0.0 | Dependency UPM | Xem tiến độ và gọi mutation khi phát triển |
-| `com.riseon.utils` 5.0.0 | Dependency UPM | Settings, Undo, DeferredSave và CodeRename |
-| `com.riseon.serializables` 2.3.1 | Dependency UPM | Cấu hình BootStep |
-| `com.unity.nuget.newtonsoft-json` 3.2.2 | Dependency Unity UPM | Model trạng thái của Data |
+Dev cài các dependency theo bảng; UPM resolve version trong package.json. Dev cài Odin riêng trước khi dùng pack.
 
-Người tích hợp không cần Auth, Data.Cloud, Play Games hoặc GameKit để dùng lõi local. Các dependency RiseOn được cài từ registry theo package.json.
+| Package hoặc công cụ | Version tối thiểu | Cách có | Dev dùng cho |
+|---|---|---|---|
+| Unity | 6000.3 | Unity Hub | Chạy Editor và Player |
+| Odin Inspector | Bản hỗ trợ Unity 6000.3 | Asset Store, cài tay | Mở Settings và bật gate assembly `ODIN_INSPECTOR` |
+| `com.riseon.data` | 2.0.0 | UPM, registry RiseOn | Lưu snapshot, backup, import và metadata local |
+| `com.riseon.bootstrapper` | 3.0.0 | UPM, registry RiseOn | Đăng ký bước khởi tạo và kết quả boot |
+| `com.riseon.debug` | 3.0.0 | UPM, registry RiseOn | Nhóm công cụ theo tên pack và kiểm dữ liệu |
+| `com.riseon.utils` | 5.1.1 | UPM, registry RiseOn | Dùng Settings controls, DeferredSave và CodeRename |
+| `com.riseon.serializables` | 2.3.1 | UPM, registry RiseOn | Chọn kiểu và cấu hình được serialize |
+| `com.unity.nuget.newtonsoft-json` | 3.2.2 | UPM, Unity Registry | Đọc và ghi snapshot JSON |
+
+Dev dùng checkout phát triển override dependency cùng đợt bằng `file:`; người phát hành chờ các version đã khai được served trước khi phát hành pack này.
 
 ## Cài đặt
 
@@ -64,8 +66,8 @@ Game dùng `entry.Visible`: thành tựu hidden chưa có tiến độ thì ẩn
 
 ## Hướng dẫn nhanh
 
-1. Người tích hợp mở **Project Settings > RiseOn > Achievement**, bấm **Create settings**, thêm các row `FirstWin` (target 1) và `WinTen` (target 10), rồi bấm **Apply**. Catalog rỗng cũng hợp lệ.
-2. Sau khi Unity compile, người tích hợp mở **Data**, bấm **Apply** để Data sinh preservation cho model tiêu dùng. Data tự nhận một slot `AchievementState`; game không khai thêm key lưu.
+1. Người tích hợp mở **Project Settings > RiseOn > Achievement**, bấm **Create settings**, thêm các row `FirstWin` (target 1) và `WinTen` (target 10), rồi bấm **Apply catalog**. Catalog rỗng cũng hợp lệ.
+2. Sau khi Unity compile, người tích hợp mở **Data**, bấm **Apply catalog and preservation** để Data sinh preservation cho model tiêu dùng. Data tự nhận một slot `AchievementState`; game không khai thêm key lưu.
 3. Người tích hợp thêm `AchievementSdk.Boot` vào boot plan. Bootstrapper tự yêu cầu `DataSdk.Boot` trước bước này.
 4. Game dùng typed keys do Apply sinh:
 
@@ -91,15 +93,17 @@ Người cài Data.Cloud chọn generated DataKey `RiseOn.Data.Generated.RiseOn_
 
 ## Đổi tên và migration
 
-Người chỉnh catalog đổi tên row rồi bấm **Preview renames > Refactor usages and Apply**. Tool dùng Utils CodeRename và kiểm semantic ở các nhánh điều kiện; GUID định nghĩa và GUID slot Data giữ nguyên. Người muốn hoàn tác refactor dùng **Revert names** để reverse-refactor; Undo phần settings riêng khiến artifacts stale và cần Apply đúng tên.
+Người chỉnh catalog đổi tên row rồi bấm **Preview renames > Refactor usages and apply catalog**. Tool dùng Utils CodeRename và kiểm semantic ở các nhánh điều kiện; GUID định nghĩa và GUID slot Data giữ nguyên. Người muốn hoàn tác refactor dùng **Undo applied rename and usages** (Apply hoặc Discard toàn bộ draft catalog trước; rename đang sửa cần Preview/Refactor) và xác nhận để đảo rename gần nhất trong catalog và source; Undo phần settings riêng khiến artifacts stale và cần Apply đúng tên.
 
 Người xóa row xem danh sách usages và trạng thái trước khi xác nhận. Tool yêu cầu gỡ usages trước và giữ dữ liệu đã lưu. Người thay target/schema thực hiện migration explicit qua snapshot `AchievementState` và `DataSdk.ImportAsync`; giữ GUID, cập nhật `AchievementProgress.Target/Schema`, chọn quy tắc chuyển `Steps`, kiểm kết quả import rồi boot lại. Pack trả `MigrationRequired` khi trạng thái lưu không khớp; pack không tự scale/reset progress.
 
 ## Công cụ
 
-Người phát triển dùng **RiseOn > Achievement > Simulation**, bấm **Open local fixture** rồi thử Unlock/Set total bằng cùng API local. Fixture dùng store Editor của Data tại `Library/RiseOn/DataSimulation`; nút **Reset Achievement fixture** chỉ reset slot Achievement sau xác nhận. Người đang Play dùng panel **Achievement / Local achievements** của Debug.
+Người phát triển dùng **RiseOn > Achievement > Simulation**, bấm **Open local fixture** rồi thử Unlock/Set total bằng cùng API local. Fixture dùng store Editor của Data tại `Library/RiseOn/DataSimulation`; nút **Reset Achievement fixture** chỉ reset slot Achievement sau xác nhận. Người đang Play dùng panel **Achievement / Inspect local achievements** của Debug.
 
 Người sửa source/artifacts xem Issues đầu trang; build chặn catalog chưa Apply hoặc artifacts bị sửa ngoài. Import, mở trang và build không tự sinh code hay sửa cấu hình. Người phát triển có thể thu hẹp settings xuống 300–360 px, dùng Ctrl+Z và Alt+click foldout.
+
+Dev dùng **Discard unapplied catalog edits** để khôi phục authoring về lần Apply hoặc lúc tạo settings; thao tác này giữ source và cấu hình Boot. Dev dùng Preview/Refactor trên trang trước khi rời nếu muốn sửa cả usages của rename; hộp Apply/Discard chỉ áp dụng catalog và artifact của pack. Dev mở lại asset đã tạo trước khi có snapshot cần Apply một lần để có mốc Discard.
 
 ## Thành phần
 

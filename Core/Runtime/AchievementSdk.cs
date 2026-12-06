@@ -29,7 +29,7 @@ namespace RiseOn.Achievement {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSession() { Shutdown(); AchievementCatalog.Clear(); }
 #if UNITY_EDITOR || DEBUG_TOOLS
-        [DebugElement("Achievement / Local achievements")]
+        [DebugElement("Inspect local achievements")]
         private static VisualElement DebugAchievements() {
             var view = new VisualElement();
             var status = new Label(); view.Add(status);

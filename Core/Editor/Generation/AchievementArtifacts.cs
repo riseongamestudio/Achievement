@@ -13,6 +13,19 @@ namespace RiseOn.Achievement.Editor {
         internal const string SourcePath = AchievementSettings.GeneratedDirectory + "/AchievementKeys.g.cs";
         internal const string AssemblyPath = AchievementSettings.GeneratedDirectory + "/RiseOn.Achievement.Generated.asmdef";
         private static readonly byte[] assemblyBytes = Encoding.UTF8.GetBytes("{\"name\":\"RiseOn.Achievement.Generated\",\"references\":[\"RiseOn.Achievement\",\"RiseOn.Data\"],\"defineConstraints\":[\"ODIN_INSPECTOR\"]}");
+        internal static string Authoring(AchievementSettings settings) {
+            var serialized = Newtonsoft.Json.Linq.JObject.Parse(UnityEngine.JsonUtility.ToJson(settings));
+            var authoring = new Newtonsoft.Json.Linq.JObject();
+            foreach (var field in new[] { "definitions", "stateGuid" }) authoring[field] = serialized[field]?.DeepClone();
+            return authoring.ToString(Newtonsoft.Json.Formatting.None);
+        }
+        internal static bool HasPending(AchievementSettings settings) { return settings != null && Authoring(settings) != settings.appliedAuthoring; }
+        internal static void Discard(AchievementSettings settings) {
+            if (string.IsNullOrEmpty(settings.appliedAuthoring)) throw new InvalidOperationException("Apply the initial catalog before discarding edits.");
+            Undo.RecordObject(settings, "Discard unapplied authoring edits");
+            UnityEngine.JsonUtility.FromJsonOverwrite(settings.appliedAuthoring, settings);
+            EditorUtility.SetDirty(settings); DeferredSave.Request(settings);
+        }
         internal static IEnumerable<SettingsIssue> Issues() {
             var settings = AchievementSettings.Current;
             if (settings == null) { yield return new SettingsIssue(BuildTarget.NoTarget, true, "Create an Achievement catalog, then Apply. An empty catalog is valid.", "Create settings", AchievementSettingsProvider.CreateAsset); yield break; }
@@ -65,7 +78,7 @@ namespace RiseOn.Achievement.Editor {
                 }
                 Undo.RecordObject(settings, "Apply Achievement catalog");
                 foreach (var row in settings.definitions) { row.appliedSymbol = row.symbol; row.appliedTarget = row.target; row.appliedSchema = row.schema; }
-                EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings);
+                settings.appliedAuthoring = Authoring(settings); EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings);
             } catch (Exception failure) {
                 var failures = new List<Exception> { failure };
                 for (var i = 0; i < outputs.Length; i++) {
@@ -82,6 +95,7 @@ namespace RiseOn.Achievement.Editor {
             } finally { if (editing) AssetDatabase.StopAssetEditing(); AssetDatabase.Refresh(); }
         }
         internal static void Refactor(AchievementSettings settings, AchievementRename.Plan plan, bool reverse = false) {
+            if (reverse && HasPending(settings)) throw new InvalidOperationException("Apply or discard unapplied catalog edits before undoing an applied rename. For pending names, Preview and Refactor their usages first.");
             var expected = settings.definitions.Where(x => reverse ? !string.IsNullOrEmpty(x.previousSymbol) && x.previousSymbol != x.appliedSymbol : !string.IsNullOrEmpty(x.appliedSymbol) && x.appliedSymbol != x.symbol).Select(x => reverse ? (x.appliedSymbol, x.previousSymbol) : (x.appliedSymbol, x.symbol)).OrderBy(x => x.Item1).ToArray();
             if (!expected.SequenceEqual(plan.renames.OrderBy(x => x.From))) throw new InvalidOperationException("Rename preview is stale. Preview again.");
             var snapshot = EditorJsonUtility.ToJson(settings);

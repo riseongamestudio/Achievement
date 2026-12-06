@@ -14,22 +14,38 @@ namespace RiseOn.Achievement.Editor {
         private string signature;
         private string message;
         private Vector2 scroll;
+        private bool pageDrawn;
+        private bool reloading;
+        public override void OnActivate(string searchContext, UnityEngine.UIElements.VisualElement root) { reloading = false; AssemblyReloadEvents.beforeAssemblyReload += Reloading; }
+        private void Reloading() { reloading = true; }
         internal AchievementSettingsProvider() : base("Project/RiseOn/Achievement", SettingsScope.Project) { label = "Achievement"; }
         [SettingsProvider] private static SettingsProvider Create() { return new AchievementSettingsProvider(); }
         [MenuItem("RiseOn/Achievement/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"); }
         internal static void CreateAsset() {
             if (AchievementSettings.Current != null) return;
             Directory.CreateDirectory(Path.GetDirectoryName(AchievementSettings.AssetPath));
-            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<AchievementSettings>(), AchievementSettings.AssetPath); AssetDatabase.SaveAssets();
+            var settings = ScriptableObject.CreateInstance<AchievementSettings>(); settings.appliedAuthoring = AchievementArtifacts.Authoring(settings); AssetDatabase.CreateAsset(settings, AchievementSettings.AssetPath); AssetDatabase.SaveAssets();
         }
-        public override void OnDeactivate() { tree?.Dispose(); tree = null; }
-        public override void OnGUI(string searchContext) {
+        public override void OnDeactivate() {
+            AssemblyReloadEvents.beforeAssemblyReload -= Reloading;
             var settings = AchievementSettings.Current;
+            if (pageDrawn && !reloading && AchievementArtifacts.HasPending(settings)) {
+                try {
+                    var canDiscard = !string.IsNullOrEmpty(settings.appliedAuthoring);
+                    if (EditorUtility.DisplayDialog("Unapplied Achievement catalog", "Apply writes the catalog. Renamed usages require Preview renames and Refactor on this page first. Discard restores only unapplied authoring edits; scripts and runtime settings are unchanged.", "Apply catalog", canDiscard ? "Discard unapplied edits" : "Keep unapplied edits")) AchievementArtifacts.Apply(settings);
+                    else if (canDiscard) AchievementArtifacts.Discard(settings);
+                } catch (Exception error) { UnityEngine.Debug.LogException(error); }
+            }
+            pageDrawn = false; tree?.Dispose(); tree = null; }
+        public override void OnGUI(string searchContext) {
+            pageDrawn = true;
+            var settings = AchievementSettings.Current;
+            var previousLabelWidth = EditorGUIUtility.labelWidth;
             EditorGUIUtility.labelWidth = Mathf.Min(110, EditorGUIUtility.currentViewWidth * .36f);
             scroll = EditorGUILayout.BeginScrollView(scroll);
             if (message != null) EditorGUILayout.HelpBox(message, MessageType.Info);
             foreach (var issue in AchievementArtifacts.Issues()) issue.Draw();
-            if (settings == null) { EditorGUILayout.EndScrollView(); return; }
+            if (settings == null) { EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = previousLabelWidth; return; }
             if (tree == null || drawn != settings) { tree?.Dispose(); drawn = settings; tree = PropertyTree.Create(settings); }
             tree.UpdateTree();
             using (var section = Section.Foldout("Achievement.Definitions", "Definitions", "Stable GUIDs retain progress after a key rename. Target changes require explicit saved-state migration.", buttons: 1, onFold: (expanded, recursive) => {
@@ -58,9 +74,12 @@ namespace RiseOn.Achievement.Editor {
                     }
                     EditorGUILayout.HelpBox("Apply emits typed keys and one Data slot. Target/schema edits require an explicit Data import migration; existing state is never reset.", MessageType.Info);
                     if (GUILayout.Button("Preview renames")) Run(() => { preview = AchievementRename.Preview(KeysType(), Renames(settings, false)); signature = Signature(settings); message = preview.Paths.Count is 0 ? "No usages need renaming." : string.Join("\n", preview.Paths); });
-                    if (preview != null && GUILayout.Button("Refactor usages and Apply")) Run(() => { if (signature != Signature(settings)) throw new InvalidOperationException("Definitions changed. Preview again."); AchievementArtifacts.Refactor(settings, preview); preview = null; message = "Renamed usages and applied catalog."; });
-                    if (GUILayout.Button("Apply")) Run(() => { AchievementArtifacts.Apply(settings); message = "Applied catalog. In Data settings, Apply preservation after the generated assembly compiles."; });
-                    if (GUILayout.Button("Revert names")) Run(() => {
+                    if (preview != null && GUILayout.Button("Refactor usages and apply catalog")) Run(() => { if (signature != Signature(settings)) throw new InvalidOperationException("Definitions changed. Preview again."); AchievementArtifacts.Refactor(settings, preview); preview = null; message = "Renamed usages and applied catalog."; });
+                    if (GUILayout.Button("Apply catalog")) Run(() => { AchievementArtifacts.Apply(settings); message = "Applied catalog. In Data settings, Apply preservation after the generated assembly compiles."; });
+                    if (!string.IsNullOrEmpty(settings.appliedAuthoring) && AchievementArtifacts.HasPending(settings) && GUILayout.Button("Discard unapplied catalog edits")) Run(() => { AchievementArtifacts.Discard(settings); preview = null; tree.UpdateTree(); });
+                    if (settings.definitions.Any(value => !string.IsNullOrEmpty(value.previousSymbol)) && GUILayout.Button("Undo applied rename and usages")) Run(() => {
+                        if (AchievementArtifacts.HasPending(settings)) throw new InvalidOperationException("Apply or discard unapplied catalog edits before undoing an applied rename. For pending names, Preview and Refactor their usages first.");
+                        if (!EditorUtility.DisplayDialog("Undo applied rename and usages", "Reverse the last applied key rename in the catalog and source usages? Apply or discard unapplied catalog edits first; pending names require Preview and Refactor. Boot settings are preserved. Review source changes separately from asset Undo.", "Undo rename and usages", "Cancel")) return;
                         var reverse = Renames(settings, true);
                         if (reverse.Length > 0) AchievementArtifacts.Refactor(settings, AchievementRename.Preview(KeysType(), reverse), true);
                         else { Undo.RecordObject(settings, "Revert Achievement names"); foreach (var row in settings.definitions.Where(x => !string.IsNullOrEmpty(x.appliedSymbol))) row.symbol = row.appliedSymbol; Changed(settings); }
@@ -75,7 +94,7 @@ namespace RiseOn.Achievement.Editor {
                 if (section.Open) { if (GUILayout.Button("Open simulation")) AchievementSimulation.Open(); if (GUILayout.Button("Open Data")) SettingsService.OpenProjectSettings("Project/RiseOn/Data"); }
             }
             if (tree.ApplyChanges()) Changed(settings);
-            EditorGUILayout.EndScrollView();
+            EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = previousLabelWidth;
 
             static void Remove(AchievementSettingsProvider context, AchievementSettings settings, int index) {
                 context.Run(() => {
