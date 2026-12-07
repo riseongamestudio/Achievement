@@ -46,7 +46,7 @@ Dev cài Achievement.Cloud từ registry bằng cấu hình sau; scope cụ th�
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.play.games", "com.apple.unityplugin"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.achievement.cloud": "2.0.0" }
+  "dependencies": { "com.riseon.achievement.cloud": "2.0.1" }
 }
 ```
 <!-- /riseon:self-install -->

@@ -4,6 +4,8 @@ Dành cho dev game và người bảo trì package; cấu trúc theo Keep a Chan
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-07
+
 ### Thay đổi
 
 - Người bảo trì dùng lowerCamelCase cho field identity/native achievement nội bộ; dev giữ nguyên API public và dữ liệu receipt.
