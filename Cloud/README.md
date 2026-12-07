@@ -20,11 +20,11 @@ Dev cài các dependency theo bảng; UPM resolve version trong package.json. De
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Chạy Editor và Player |
 | Odin Inspector | Bản hỗ trợ Unity 6000.3 | Asset Store, cài tay | Mở Settings và bật gate assembly `ODIN_INSPECTOR` |
-| `com.riseon.achievement` | 1.0.1 | UPM, registry RiseOn | Khai catalog và cập nhật thành tựu local |
-| `com.riseon.auth` | 2.0.0 | UPM, registry RiseOn | Dùng phiên Play Games hoặc Game Center |
-| `com.riseon.bootstrapper` | 3.0.0 | UPM, registry RiseOn | Đăng ký bước khởi tạo và kết quả boot |
+| `com.riseon.achievement` | 1.0.2 | UPM, registry RiseOn | Khai catalog và cập nhật thành tựu local |
+| `com.riseon.auth` | 2.0.1 | UPM, registry RiseOn | Dùng phiên Play Games hoặc Game Center |
+| `com.riseon.bootstrapper` | 3.0.1 | UPM, registry RiseOn | Đăng ký bước khởi tạo và kết quả boot |
 | `com.riseon.debug` | 3.0.0 | UPM, registry RiseOn | Nhóm công cụ theo tên pack và kiểm dữ liệu |
-| `com.riseon.utils` | 5.1.1 | UPM, registry RiseOn | Dùng Settings controls, DeferredSave và CodeRename |
+| `com.riseon.utils` | 5.1.3 | UPM, registry RiseOn | Dùng Settings controls, DeferredSave và CodeRename |
 | `com.google.play.games` | 2.3.0 | UPM, registry RiseOn | Gọi Play Games Android; bridge dùng games-v2 22.1.0 |
 | `com.annulusgames.lit-motion` | 2.0.2 | UPM, OpenUPM | Chạy chuyển động giao diện mô phỏng |
 | `com.unity.nuget.newtonsoft-json` | 3.2.2 | UPM, Unity Registry | Đọc và ghi snapshot JSON |
@@ -102,10 +102,10 @@ Dev mở asset có sẵn nhưng chưa có mốc Discard cần Apply bindings m�
 | Runtime/State | Người bảo trì xem receipt, owner/generation, CAS metadata và pending từ local state. |
 | Runtime/Platforms | Người bảo trì xem bridge Android immediate và adapter GameKit giữ handle qua await. |
 | Editor | Dev cấu hình một trang Issues → Mappings → Boot → Simulation, với Undo/DeferredSave và thao tác Apply rõ ràng. |
-| Analyzer, Generator~ | Dev nhận ROAC001 khi bypass native APIs; người bảo trì build/test Roslyn bằng SDK 9.0.321. |
+| Analyzer, Generator~ | Dev nhận ROAC001 cho API có wrapper và ROAC002 cho reveal/reset; người bảo trì build/test Roslyn bằng SDK 9.0.321. |
 | Tests | Người bảo trì kiểm commit/import/ACK/session, mapping/codegen và mô phỏng trên project thử riêng. |
 
-Dev sửa game gọi native trực tiếp theo ROAC001: mutation dùng AchievementSdk, đọc/UI dùng AchievementCloudSdk. Dev cần reveal/reset ngoài API phải có pragma ROAC001 cục bộ kèm lý do nền tảng. Analyzer kiểm semantic symbol/assembly, chỉ áp cho assembly reference Cloud, miễn đúng identity pack/adapter/vendor. Guard generation có giới hạn trước lệnh đã gửi hoặc bypass native cùng account.
+Dev sửa game gọi native trực tiếp theo ROAC001: mutation dùng AchievementSdk, đọc/UI dùng AchievementCloudSdk. Dev cần reveal/reset ngoài API phải có `#pragma warning disable ROAC002` cục bộ kèm lý do nền tảng. Analyzer kiểm semantic symbol/assembly, chỉ áp cho assembly reference Cloud, miễn đúng identity pack/adapter/vendor. Guard generation có giới hạn trước lệnh đã gửi hoặc bypass native cùng account.
 
 Dev xử lý InvalidMapping bằng sửa/relink/Apply hoặc sửa console; lỗi key đó không biến thành ACK. Dev xử lý NativeFailure theo vendor domain/code rồi retry chủ đích; mạng/quota giữ pending. Dev xử lý DataFailure bằng công cụ Data, không xóa receipt để che lỗi. Dev account-switch giữ state đúng owner; pack không cung cấp reset/claim/reward/backend hay migration owner tự động.
 

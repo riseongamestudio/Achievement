@@ -4,6 +4,19 @@ Dành cho dev game và người bảo trì package; cấu trúc theo Keep a Chan
 
 ## [Unreleased]
 
+### Thay đổi
+
+- Người bảo trì dùng lowerCamelCase cho field identity/native achievement nội bộ; dev giữ nguyên API public và dữ liệu receipt.
+
+- Người bảo trì chạy fixture mô phỏng với dữ liệu local đã flush trước khi domain PlayMode đóng.
+
+- Dev tích hợp cài `com.riseon.utils` tối thiểu 5.1.3 theo bản registry đã served.
+
+- Dev tích hợp dùng các bản cùng đợt: `com.riseon.achievement` 1.0.2, `com.riseon.auth` 2.0.1.
+
+- Dev tích hợp cài `com.riseon.bootstrapper` 3.0.1 theo bảng dependency trong README.
+- Dev nhận ROAC001 cho thao tác có API AchievementSdk/AchievementCloudSdk; dev dùng reveal/reset đặt `#pragma warning disable ROAC002` cục bộ kèm lý do nền tảng để giữ kiểm wrapper.
+
 ## [2.0.0] - 2026-12-06
 
 ### Thay đổi

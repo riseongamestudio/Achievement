@@ -32,11 +32,11 @@ namespace RiseOn.Achievement.Cloud.GameKit {
                 using var descriptions = await GKAchievementDescription.LoadAchievementDescriptions();
                 if (descriptions != null) foreach (var description in descriptions) {
                     using (description) {
-                        var row = new NativeAchievement { Id = description.Identifier, Name = description.Title, Before = description.UnachievedDescription, After = description.AchievedDescription, Points = description.MaximumPoints, Hidden = description.IsHidden, Source = "GameCenter", Fresh = null };
-                        rows[row.Id] = row;
+                        var row = new NativeAchievement { id = description.Identifier, name = description.Title, before = description.UnachievedDescription, after = description.AchievedDescription, points = description.MaximumPoints, hidden = description.IsHidden, source = "GameCenter", fresh = null };
+                        rows[row.id] = row;
                         Texture2D image = null;
-                        try { image = await description.LoadImage(); row.Image = image == null ? null : image.EncodeToPNG(); }
-                        catch (Exception error) { row.ImageError = Error(error, "LoadImage"); }
+                        try { image = await description.LoadImage(); row.image = image == null ? null : image.EncodeToPNG(); }
+                        catch (Exception error) { row.imageError = Error(error, "LoadImage"); }
                         finally { if (image != null) UnityEngine.Object.Destroy(image); }
                     }
                 }
@@ -45,12 +45,12 @@ namespace RiseOn.Achievement.Cloud.GameKit {
                 using var achievements = await GKAchievement.LoadAchievements();
                 if (achievements != null) foreach (var achievement in achievements) {
                     using (achievement) {
-                        if (!rows.TryGetValue(achievement.Identifier, out var row)) rows[achievement.Identifier] = row = new NativeAchievement { Id = achievement.Identifier, Source = "GameCenter", Fresh = null };
-                        row.Percent = achievement.PercentComplete; row.Completed = achievement.IsCompleted;
+                        if (!rows.TryGetValue(achievement.Identifier, out var row)) rows[achievement.Identifier] = row = new NativeAchievement { id = achievement.Identifier, source = "GameCenter", fresh = null };
+                        row.percent = achievement.PercentComplete; row.completed = achievement.IsCompleted;
                     }
                 }
             } catch (Exception error) { stateError = Error(error, "LoadStates"); }
-            foreach (var row in rows.Values) { row.DefinitionError = definitionError; row.StateError = stateError; }
+            foreach (var row in rows.Values) { row.definitionError = definitionError; row.stateError = stateError; }
             return new(definitionError ?? stateError ?? new(CloudCode.Success, "Load", AuthPlatform.IOS), rows.Values.ToArray());
         }
         public async Task<CloudResult> Show() {

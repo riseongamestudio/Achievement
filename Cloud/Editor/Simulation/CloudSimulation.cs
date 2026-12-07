@@ -38,7 +38,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
         private static void Stop() { AchievementCloudSdk.Shutdown(); foreach (var instance in instances.ToArray()) instance.Dispose(); }
         internal CloudSimulation() { instances.Add(this); }
         public Task<CloudResult> Report(CloudMapping mapping, long steps, bool banner) {
-            var fixture = CloudSimulationSettings.instance; var platform = AuthSdk.State.Platform; var owner = CloudIdentity.Read().Owner;
+            var fixture = CloudSimulationSettings.instance; var platform = AuthSdk.State.Platform; var owner = CloudIdentity.Read().owner;
             if (fixture.outcome is CloudScenario.Offline or CloudScenario.Quota) return Task.FromResult(new CloudResult(CloudCode.NativeFailure, "Report", platform, "Editor-only simulated service failure.", "EditorSimulation", fixture.outcome.ToString()));
             var id = mapping.Id(platform); var row = fixture.rows.FirstOrDefault(value => value.owner == owner && value.id == id);
             if (row == null) { row = new SimulationRow { owner = owner, id = id }; fixture.rows.Add(row); }
@@ -48,10 +48,10 @@ namespace RiseOn.Achievement.Cloud.Editor {
         public Task<NativeLoad> Load(bool force) {
             var fixture = CloudSimulationSettings.instance; var platform = AuthSdk.State.Platform;
             if (fixture.outcome is CloudScenario.Offline or CloudScenario.Quota) return Task.FromResult(new NativeLoad(new(CloudCode.NativeFailure, "Load", platform, "Editor-only simulated service failure.", "EditorSimulation", fixture.outcome.ToString())));
-            var owner = CloudIdentity.Read().Owner;
+            var owner = CloudIdentity.Read().owner;
             var rows = (CloudBinding.Mappings ?? Array.Empty<CloudMapping>()).Select(mapping => {
                 var row = fixture.rows.FirstOrDefault(value => value.owner == owner && value.id == mapping.Id(platform));
-                return new NativeAchievement { Id = mapping.Id(platform), Name = "Simulated achievement", Source = "EditorSimulation", Fresh = true, Steps = platform switch { AuthPlatform.Android => row?.steps, AuthPlatform.IOS => null, _ => throw new ArgumentOutOfRangeException(nameof(platform), platform, "Unsupported achievement platform.") }, Percent = row == null ? null : CloudReceipt.Percent(Math.Min(row.steps, mapping.target), mapping.target), Completed = row == null ? null : row.steps >= mapping.target };
+                return new NativeAchievement { id = mapping.Id(platform), name = "Simulated achievement", source = "EditorSimulation", fresh = true, steps = platform switch { AuthPlatform.Android => row?.steps, AuthPlatform.IOS => null, _ => throw new ArgumentOutOfRangeException(nameof(platform), platform, "Unsupported achievement platform.") }, percent = row == null ? null : CloudReceipt.Percent(Math.Min(row.steps, mapping.target), mapping.target), completed = row == null ? null : row.steps >= mapping.target };
             }).ToArray();
             return Task.FromResult(new NativeLoad(new(CloudCode.Success, "Load", platform), rows));
         }

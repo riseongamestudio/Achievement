@@ -28,6 +28,11 @@ namespace RiseOn.Achievement.Cloud.Tests {
             var error = task.Exception?.GetBaseException();
             AchievementCloudSdk.Shutdown();
             typeof(AuthSdk).GetMethod("Shutdown", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+            // Complete owned local writes before unloading the PlayMode domain.
+            var flush = DataSdk.FlushAsync(); while (!flush.IsCompleted) yield return null;
+            if (flush.IsFaulted) error ??= flush.Exception?.GetBaseException();
+            else if (flush.IsCanceled) error ??= new OperationCanceledException("Simulation data flush was canceled.");
+            else if (!flush.Result.IsSuccess) error ??= new InvalidOperationException(flush.Result.ToString());
             SessionState.SetBool("AchievementCloud.IsolatedSimulation", false);
             yield return new ExitPlayMode();
             var editor = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "RiseOn.Auth.Editor");
@@ -50,7 +55,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
                     var mapping = new CloudMapping(key.Id, key.Target, key.Schema, "simulation.fixture", "simulation.fixture");
                     CloudBinding.RegisterGenerated(stateKey, new[] { mapping }, fingerprint, banner);
                     Assert.IsTrue((await simulation.Report(mapping, 2, false)).IsSuccess);
-                    var loaded = await simulation.Load(true); Assert.AreEqual("EditorSimulation", loaded.values.First().Source);
+                    var loaded = await simulation.Load(true); Assert.AreEqual("EditorSimulation", loaded.values.First().source);
                     var showing = simulation.Show(); Assert.AreEqual(CloudCode.Busy, (await simulation.Show()).Code);
                     var host = GameObject.Find("Achievement.Cloud simulation (Editor only)"); Assert.IsNotNull(host);
                     var document = host.GetComponent<UIDocument>(); Assert.IsNotNull(document); Assert.AreEqual(31000, document.panelSettings.sortingOrder);

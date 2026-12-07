@@ -8,7 +8,7 @@ namespace RiseOn.Achievement.Cloud.Generator {
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class AchievementCloudAnalyzer : DiagnosticAnalyzer {
         private static readonly DiagnosticDescriptor wrapped = new("ROAC001", "Use RiseOn achievements", "Use {0} instead of {1}", "RiseOn.Achievement.Cloud", DiagnosticSeverity.Warning, true);
-        private static readonly DiagnosticDescriptor raw = new("ROAC001", "Unwrapped platform achievement operation", "{0} is outside the Achievement.Cloud API; document the platform-only reason beside a local #pragma warning disable ROAC001", "RiseOn.Achievement.Cloud", DiagnosticSeverity.Warning, true);
+        private static readonly DiagnosticDescriptor raw = new("ROAC002", "Unwrapped platform achievement operation", "{0} is outside the Achievement.Cloud API; document the platform-only reason beside a local #pragma warning disable ROAC002", "RiseOn.Achievement.Cloud", DiagnosticSeverity.Warning, true);
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(wrapped, raw);
         public override void Initialize(AnalysisContext context) {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None); context.EnableConcurrentExecution();

@@ -49,10 +49,10 @@ namespace RiseOn.Achievement.Cloud {
         public CloudResult StateError { get; }
         public CloudResult ImageError { get; }
         internal CloudAchievement(Guid key, NativeAchievement value, CloudResult missing = null) {
-            Key = key; PlatformId = value.Id; Name = value.Name; IncompleteDescription = value.Before; CompletedDescription = value.After;
-            ImageUri = value.ImageUri; image = value.Image == null ? null : (byte[])value.Image.Clone(); Points = value.Points; Hidden = value.Hidden;
-            PercentComplete = value.Percent; TotalSteps = value.Steps; Completed = value.Completed; Source = value.Source;
-            ObservedAt = value.ObservedAt; IsFresh = value.Fresh; DefinitionError = value.DefinitionError ?? missing; StateError = value.StateError ?? missing; ImageError = value.ImageError;
+            Key = key; PlatformId = value.id; Name = value.name; IncompleteDescription = value.before; CompletedDescription = value.after;
+            ImageUri = value.imageUri; image = value.image == null ? null : (byte[])value.image.Clone(); Points = value.points; Hidden = value.hidden;
+            PercentComplete = value.percent; TotalSteps = value.steps; Completed = value.completed; Source = value.source;
+            ObservedAt = value.observedAt; IsFresh = value.fresh; DefinitionError = value.definitionError ?? missing; StateError = value.stateError ?? missing; ImageError = value.imageError;
         }
     }
     public sealed class CloudLoadResult {

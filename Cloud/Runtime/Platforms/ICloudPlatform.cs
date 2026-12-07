@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 namespace RiseOn.Achievement.Cloud {
     internal sealed class NativeAchievement {
-        internal string Id, Name, Before, After, ImageUri, Source;
-        internal byte[] Image;
-        internal long? Points, Steps, Target;
-        internal bool? Hidden, Completed, Fresh;
-        internal double? Percent;
-        internal DateTimeOffset ObservedAt = DateTimeOffset.UtcNow;
-        internal CloudResult DefinitionError, StateError, ImageError;
+        internal string id, name, before, after, imageUri, source;
+        internal byte[] image;
+        internal long? points, steps, target;
+        internal bool? hidden, completed, fresh;
+        internal double? percent;
+        internal DateTimeOffset observedAt = DateTimeOffset.UtcNow;
+        internal CloudResult definitionError, stateError, imageError;
     }
     internal sealed class NativeLoad {
         internal readonly CloudResult result;

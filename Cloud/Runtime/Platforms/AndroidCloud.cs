@@ -28,9 +28,9 @@ namespace RiseOn.Achievement.Cloud {
             var rows = new List<NativeAchievement>();
             try {
                 foreach (var item in JArray.Parse(response.json)) rows.Add(new NativeAchievement {
-                    Id = (string)item["id"], Name = (string)item["name"], Before = (string)item["description"], After = (string)item["description"],
-                    ImageUri = (string)item["image"], Points = (long?)item["points"], Hidden = (bool?)item["hidden"], Steps = (long?)item["steps"], Target = (long?)item["target"],
-                    Completed = (bool?)item["completed"], Percent = (double?)item["percent"], Fresh = (bool?)item["fresh"], Source = "PlayGames"
+                    id = (string)item["id"], name = (string)item["name"], before = (string)item["description"], after = (string)item["description"],
+                    imageUri = (string)item["image"], points = (long?)item["points"], hidden = (bool?)item["hidden"], steps = (long?)item["steps"], target = (long?)item["target"],
+                    completed = (bool?)item["completed"], percent = (double?)item["percent"], fresh = (bool?)item["fresh"], source = "PlayGames"
                 });
                 return new(response.result, rows.AsReadOnly());
             } catch (Exception error) { return new(new(CloudCode.NativeFailure, "Load", AuthPlatform.Android, error.Message, "PlayGames.Payload", error: error)); }
