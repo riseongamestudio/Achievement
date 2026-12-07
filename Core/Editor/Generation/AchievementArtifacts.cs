@@ -94,16 +94,16 @@ namespace RiseOn.Achievement.Editor {
                 throw;
             } finally { if (editing) AssetDatabase.StopAssetEditing(); AssetDatabase.Refresh(); }
         }
-        internal static void Refactor(AchievementSettings settings, AchievementRename.Plan plan, bool reverse = false) {
+        internal static void Refactor(AchievementSettings settings, CodeRename.Plan plan, bool reverse = false) {
             if (reverse && HasPending(settings)) throw new InvalidOperationException("Apply or discard unapplied catalog edits before undoing an applied rename. For pending names, Preview and Refactor their usages first.");
             var expected = settings.definitions.Where(x => reverse ? !string.IsNullOrEmpty(x.previousSymbol) && x.previousSymbol != x.appliedSymbol : !string.IsNullOrEmpty(x.appliedSymbol) && x.appliedSymbol != x.symbol).Select(x => reverse ? (x.appliedSymbol, x.previousSymbol) : (x.appliedSymbol, x.symbol)).OrderBy(x => x.Item1).ToArray();
-            if (!expected.SequenceEqual(plan.renames.OrderBy(x => x.From))) throw new InvalidOperationException("Rename preview is stale. Preview again.");
+            if (!expected.SequenceEqual(plan.Renames.OrderBy(x => x.From))) throw new InvalidOperationException("Rename preview is stale. Preview again.");
             var snapshot = EditorJsonUtility.ToJson(settings);
             var originals = plan.Paths.ToDictionary(Path.GetFullPath, File.ReadAllBytes, StringComparer.OrdinalIgnoreCase);
             if (File.Exists(SourcePath)) originals[Path.GetFullPath(SourcePath)] = File.ReadAllBytes(SourcePath);
             foreach (var path in originals.Keys) if ((File.GetAttributes(path) & FileAttributes.ReadOnly) is not 0) throw new IOException("Rename target is read-only: " + path);
             try {
-                Generate(settings); AchievementRename.Apply(plan);
+                Generate(settings); CodeRename.Apply(plan);
                 Undo.RecordObject(settings, "Refactor Achievement names");
                 foreach (var row in settings.definitions) {
                     if (reverse && !string.IsNullOrEmpty(row.previousSymbol)) { row.symbol = row.previousSymbol; row.appliedSymbol = row.symbol; row.previousSymbol = null; }

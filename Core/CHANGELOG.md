@@ -4,6 +4,18 @@ Dành cho người tích hợp và bảo trì; định dạng theo Keep a Change
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-08
+
+### Sửa
+
+- Người bảo trì dùng Utils 6.0.0 cho helper test và điều phối rename dùng chung; không còn bản sao FileGuard hoặc compiler runner trong pack.
+
+
+### Sửa
+
+- Bỏ hướng dẫn cài và cấu hình dịch vụ mở rộng khỏi README package lõi và catalog; người dùng lõi chỉ cần API Achievement/Data local. Danh mục package ở README gốc repo giữ nguyên.
+- Test import dùng nhãn snapshot chung, không gắn với nhà cung cấp. Cài Data 2.0.2, Bootstrapper 3.1.0, Debug 3.0.1 và Serializables 3.0.1 đã được kiểm cùng bản này; API và dữ liệu lưu không đổi.
+
 ## [1.0.2] - 2026-12-07
 
 ### Thay đổi

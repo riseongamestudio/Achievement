@@ -129,8 +129,8 @@ namespace RiseOn.Achievement.Tests {
             Assert.AreEqual(1, seen.Count); Assert.AreEqual(8, seen[0].Snapshot.Entries.Single(x => x.Key == ten).Steps);
             var imported = new AchievementState { Entries = new() { [ten.Id.ToString("N")] = new AchievementProgress { Steps = 3, Target = 10, Schema = 1 } } };
             var bytes = DataSdk.EncodeSnapshot(state, imported); Assert.IsTrue(bytes.IsSuccess);
-            Assert.IsTrue((await DataSdk.ImportAsync(state, 1, bytes.Value, DataSdk.Load(state).Version, "CloudSelection")).IsSuccess);
-            Assert.AreEqual(2, seen.Count); Assert.AreEqual("CloudSelection", seen[1].Cause);
+            Assert.IsTrue((await DataSdk.ImportAsync(state, 1, bytes.Value, DataSdk.Load(state).Version, "SnapshotSelection")).IsSuccess);
+            Assert.AreEqual(2, seen.Count); Assert.AreEqual("SnapshotSelection", seen[1].Cause);
             Assert.AreEqual(3, seen[1].Snapshot.Entries.Single(x => x.Key == ten).Steps);
             observer.Dispose(); await AchievementSdk.IncrementAsync(ten, 4); Assert.AreEqual(2, seen.Count);
         }); }
@@ -140,7 +140,7 @@ namespace RiseOn.Achievement.Tests {
             AchievementSdk.Open();
             var imported = new AchievementState { Entries = new() { [win.Id.ToString("N")] = new AchievementProgress { Steps = 1, Target = 1, Schema = 1 } } };
             var bytes = DataSdk.EncodeSnapshot(state, imported).Value;
-            var import = DataSdk.ImportAsync(state, 1, bytes, DataSdk.Load(state).Version, "CloudSelection");
+            var import = DataSdk.ImportAsync(state, 1, bytes, DataSdk.Load(state).Version, "SnapshotSelection");
             var local = AchievementSdk.IncrementAsync(ten, 7);
             Assert.IsTrue((await import).IsSuccess); Assert.IsTrue((await local).IsSuccess);
             var snapshot = AchievementSdk.Load();

@@ -6,7 +6,8 @@
     "RiseOn.Achievement.Editor",
     "RiseOn.Data",
     "RiseOn.Bootstrapper",
-    "RiseOn.Utils.Editor"
+    "RiseOn.Utils.Editor",
+    "RiseOn.Utils.TestSupport"
   ],
   "includePlatforms": [
     "Editor"

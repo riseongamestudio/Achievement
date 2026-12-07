@@ -10,7 +10,7 @@ namespace RiseOn.Achievement.Editor {
     internal sealed class AchievementSettingsProvider : SettingsProvider {
         private PropertyTree tree;
         private AchievementSettings drawn;
-        private AchievementRename.Plan preview;
+        private CodeRename.Plan preview;
         private string signature;
         private string message;
         private Vector2 scroll;
@@ -73,7 +73,7 @@ namespace RiseOn.Achievement.Editor {
                         }
                     }
                     EditorGUILayout.HelpBox("Apply emits typed keys and one Data slot. Target/schema edits require an explicit Data import migration; existing state is never reset.", MessageType.Info);
-                    if (GUILayout.Button("Preview renames")) Run(() => { preview = AchievementRename.Preview(KeysType(), Renames(settings, false)); signature = Signature(settings); message = preview.Paths.Count is 0 ? "No usages need renaming." : string.Join("\n", preview.Paths); });
+                    if (GUILayout.Button("Preview renames")) Run(() => { preview = CodeRename.Preview(KeysType(), Renames(settings, false)); signature = Signature(settings); message = preview.Paths.Count is 0 ? "No usages need renaming." : string.Join("\n", preview.Paths); });
                     if (preview != null && GUILayout.Button("Refactor usages and apply catalog")) Run(() => { if (signature != Signature(settings)) throw new InvalidOperationException("Definitions changed. Preview again."); AchievementArtifacts.Refactor(settings, preview); preview = null; message = "Renamed usages and applied catalog."; });
                     if (GUILayout.Button("Apply catalog")) Run(() => { AchievementArtifacts.Apply(settings); message = "Applied catalog. In Data settings, Apply preservation after the generated assembly compiles."; });
                     if (!string.IsNullOrEmpty(settings.appliedAuthoring) && AchievementArtifacts.HasPending(settings) && GUILayout.Button("Discard unapplied catalog edits")) Run(() => { AchievementArtifacts.Discard(settings); preview = null; tree.UpdateTree(); });
@@ -81,7 +81,7 @@ namespace RiseOn.Achievement.Editor {
                         if (AchievementArtifacts.HasPending(settings)) throw new InvalidOperationException("Apply or discard unapplied catalog edits before undoing an applied rename. For pending names, Preview and Refactor their usages first.");
                         if (!EditorUtility.DisplayDialog("Undo applied rename and usages", "Reverse the last applied key rename in the catalog and source usages? Apply or discard unapplied catalog edits first; pending names require Preview and Refactor. Boot settings are preserved. Review source changes separately from asset Undo.", "Undo rename and usages", "Cancel")) return;
                         var reverse = Renames(settings, true);
-                        if (reverse.Length > 0) AchievementArtifacts.Refactor(settings, AchievementRename.Preview(KeysType(), reverse), true);
+                        if (reverse.Length > 0) AchievementArtifacts.Refactor(settings, CodeRename.Preview(KeysType(), reverse), true);
                         else { Undo.RecordObject(settings, "Revert Achievement names"); foreach (var row in settings.definitions.Where(x => !string.IsNullOrEmpty(x.appliedSymbol))) row.symbol = row.appliedSymbol; Changed(settings); }
                         preview = null;
                     });
@@ -100,7 +100,7 @@ namespace RiseOn.Achievement.Editor {
                 context.Run(() => {
                     var row = settings.definitions[index];
                     if (!string.IsNullOrEmpty(row.appliedSymbol)) {
-                        var usages = AchievementRename.Preview(KeysType(), new[] { (row.appliedSymbol, "RemovedAchievement_" + row.guid) }).Paths.Where(path => !string.Equals(Path.GetFullPath(path), Path.GetFullPath(AchievementArtifacts.SourcePath), StringComparison.OrdinalIgnoreCase)).ToArray();
+                        var usages = CodeRename.Preview(KeysType(), new[] { (row.appliedSymbol, "RemovedAchievement_" + row.guid) }).Paths.Where(path => !string.Equals(Path.GetFullPath(path), Path.GetFullPath(AchievementArtifacts.SourcePath), StringComparison.OrdinalIgnoreCase)).ToArray();
                         if (usages.Length > 0) { context.message = "Remove usages first:\n" + string.Join("\n", usages); return; }
                     }
                     var progress = AchievementSdk.Load().Entries.FirstOrDefault(x => x.Key.Id.ToString("N") == row.guid);

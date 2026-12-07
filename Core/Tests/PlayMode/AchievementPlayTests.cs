@@ -26,7 +26,7 @@ namespace RiseOn.Achievement.PlayTests {
                 Assert.AreEqual(AchievementCode.CommittedLocal, (await AchievementSdk.IncrementAsync(progress, 6)).Code);
                 var imported = new AchievementState { Entries = new() { [progress.Id.ToString("N")] = new AchievementProgress { Steps = 2, Target = 10, Schema = 1 } } };
                 var encoded = DataSdk.EncodeSnapshot(state, imported);
-                Assert.IsTrue((await DataSdk.ImportAsync(state, 1, encoded.Value, DataSdk.Load(state).Version, "SelectedCloudSnapshot")).IsSuccess);
+                Assert.IsTrue((await DataSdk.ImportAsync(state, 1, encoded.Value, DataSdk.Load(state).Version, "SelectedSnapshot")).IsSuccess);
                 Assert.AreEqual(3, changes); Assert.AreEqual(2, AchievementSdk.Load().Entries.Single().Steps);
                 AchievementSdk.Shutdown();
                 Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
