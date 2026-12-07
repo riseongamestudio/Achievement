@@ -23,11 +23,11 @@ Dev cài các dependency theo bảng; UPM resolve version trong package.json. De
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Chạy Editor và Player |
 | Odin Inspector | Bản hỗ trợ Unity 6000.3 | Asset Store, cài tay | Mở Settings và bật gate assembly `ODIN_INSPECTOR` |
-| `com.riseon.data` | 2.0.0 | UPM, registry RiseOn | Lưu snapshot, backup, import và metadata local |
-| `com.riseon.bootstrapper` | 3.0.0 | UPM, registry RiseOn | Đăng ký bước khởi tạo và kết quả boot |
+| `com.riseon.data` | 2.0.1 | UPM, registry RiseOn | Lưu snapshot, backup, import và metadata local |
+| `com.riseon.bootstrapper` | 3.0.1 | UPM, registry RiseOn | Đăng ký bước khởi tạo và kết quả boot |
 | `com.riseon.debug` | 3.0.0 | UPM, registry RiseOn | Nhóm công cụ theo tên pack và kiểm dữ liệu |
-| `com.riseon.utils` | 5.1.1 | UPM, registry RiseOn | Dùng Settings controls, DeferredSave và CodeRename |
-| `com.riseon.serializables` | 2.3.1 | UPM, registry RiseOn | Chọn kiểu và cấu hình được serialize |
+| `com.riseon.utils` | 5.1.3 | UPM, registry RiseOn | Dùng Settings controls và DeferredSave |
+| `com.riseon.serializables` | 3.0.0 | UPM, registry RiseOn | Chọn kiểu và cấu hình được serialize |
 | `com.unity.nuget.newtonsoft-json` | 3.2.2 | UPM, Unity Registry | Đọc và ghi snapshot JSON |
 
 Dev cài các dependency trong bảng từ registry. Người phát triển checkout local có thể override bằng `file:` trong project thử riêng.
@@ -93,7 +93,7 @@ Người cài Data.Cloud chọn generated DataKey `RiseOn.Data.Generated.RiseOn_
 
 ## Đổi tên và migration
 
-Người chỉnh catalog đổi tên row rồi bấm **Preview renames > Refactor usages and apply catalog**. Tool dùng Utils CodeRename và kiểm semantic ở các nhánh điều kiện; GUID định nghĩa và GUID slot Data giữ nguyên. Người muốn hoàn tác refactor dùng **Undo applied rename and usages** (Apply hoặc Discard toàn bộ draft catalog trước; rename đang sửa cần Preview/Refactor) và xác nhận để đảo rename gần nhất trong catalog và source; Undo phần settings riêng khiến artifacts stale và cần Apply đúng tên.
+Người chỉnh catalog đổi tên row rồi bấm **Preview renames > Refactor usages and apply catalog**. Tool dùng runner Roslyn của pack để kiểm semantic ở Editor, Player và các nhánh điều kiện; GUID định nghĩa và GUID slot Data giữ nguyên. Người muốn hoàn tác refactor dùng **Undo applied rename and usages** (Apply hoặc Discard toàn bộ draft catalog trước; rename đang sửa cần Preview/Refactor) và xác nhận để đảo rename gần nhất trong catalog và source; Undo phần settings riêng khiến artifacts stale và cần Apply đúng tên.
 
 Người xóa row xem danh sách usages và trạng thái trước khi xác nhận. Tool yêu cầu gỡ usages trước và giữ dữ liệu đã lưu. Người thay target/schema thực hiện migration explicit qua snapshot `AchievementState` và `DataSdk.ImportAsync`; giữ GUID, cập nhật `AchievementProgress.Target/Schema`, chọn quy tắc chuyển `Steps`, kiểm kết quả import rồi boot lại. Pack trả `MigrationRequired` khi trạng thái lưu không khớp; pack không tự scale/reset progress.
 
@@ -129,3 +129,5 @@ Người nâng cấp đọc [CHANGELOG](CHANGELOG.md).
 ## Giấy phép
 
 Người phân phối đọc [MIT](LICENSE.md).
+
+Người bảo trì dùng runner rename của pack để hợp nhất symbol-bound edits từ Editor, Player và các nhánh điều kiện trong một preview; dev xem Paths trước khi Refactor, tạo preview mới nếu tập source hoặc bytes đã đổi.
