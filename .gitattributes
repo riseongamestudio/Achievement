@@ -14,3 +14,4 @@
 /Cloud/Generator~ export-ignore
 /Cloud/global.json export-ignore
 /Cloud/global.json.meta export-ignore
+/tools/riseon.py -text
