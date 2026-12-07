@@ -1,6 +1,6 @@
 {
   "name": "com.riseon.achievement",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "RiseOn Achievement",
   "description": "Typed local achievements committed through RiseOn Data.",
   "unity": "6000.3",
@@ -20,5 +20,5 @@
     "url": "https://github.com/riseongamestudio/Achievement.git",
     "directory": "Core"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement/1.0.1/Core/README.md"
+  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement/1.0.2/Core/README.md"
 }

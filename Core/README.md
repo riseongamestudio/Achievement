@@ -51,7 +51,7 @@ Người tích hợp cài từ registry bằng cấu hình:
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.achievement": "1.0.1" }
+  "dependencies": { "com.riseon.achievement": "1.0.2" }
 }
 ```
 <!-- /riseon:self-install -->

@@ -4,6 +4,8 @@ Dành cho người tích hợp và bảo trì; định dạng theo Keep a Change
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-07
+
 ### Thay đổi
 
 - Dev Preview/Refactor/Undo rename dùng một lượt phân tích symbol cho Editor, Player và nhánh điều kiện; runner bỏ assembly không có source ứng viên trước khi tạo metadata, giữ kiểm snapshot trước khi ghi.
