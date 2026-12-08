@@ -4,6 +4,13 @@ Dành cho người tích hợp và bảo trì; định dạng theo Keep a Change
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-08
+
+### Thay đổi
+
+- Debug là module tùy chọn, bỏ dependency trực tiếp và tham chiếu Debug khỏi assembly lõi. Cài Debug major 3 để dùng lệnh/panel; trang settings luôn có trạng thái và Install, cảnh báo khi sai major. API chính và dữ liệu lưu giữ nguyên.
+- Dev tích hợp dùng Data 2.0.3; Preview/Refactor tiếp tục dùng contract snapshot của Utils 6.0.0.
+
 ## [1.0.3] - 2026-12-08
 
 ### Sửa

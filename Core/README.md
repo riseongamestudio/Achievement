@@ -23,9 +23,9 @@ Dev cài các dependency theo bảng; UPM resolve version trong package.json. De
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Chạy Editor và Player |
 | Odin Inspector | Bản hỗ trợ Unity 6000.3 | Asset Store, cài tay | Mở Settings và bật gate assembly `ODIN_INSPECTOR` |
-| `com.riseon.data` | 2.0.2 | UPM, registry RiseOn | Lưu snapshot, backup, import và metadata local |
+| `com.riseon.data` | 2.0.3 | UPM, registry RiseOn | Lưu snapshot, backup, import và metadata local |
 | `com.riseon.bootstrapper` | 3.1.0 | UPM, registry RiseOn | Đăng ký bước khởi tạo và kết quả boot |
-| `com.riseon.debug` | 3.0.1 | UPM, registry RiseOn | Nhóm công cụ theo tên pack và kiểm dữ liệu |
+| `com.riseon.debug`, tùy chọn | >=3.0.0 <4.0.0 | UPM, cài riêng | Lệnh/panel trong Editor hoặc DEBUG_TOOLS; không cần cho API chính |
 | `com.riseon.utils` | 6.0.0 | UPM, registry RiseOn | Dùng Settings controls và DeferredSave |
 | `com.riseon.serializables` | 3.0.1 | UPM, registry RiseOn | Chọn kiểu và cấu hình được serialize |
 | `com.unity.nuget.newtonsoft-json` | 3.2.2 | UPM, Unity Registry | Đọc và ghi snapshot JSON |
@@ -51,7 +51,7 @@ Người tích hợp cài từ registry bằng cấu hình:
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.achievement": "1.0.3" }
+  "dependencies": { "com.riseon.achievement": "1.0.4" }
 }
 ```
 <!-- /riseon:self-install -->
@@ -91,7 +91,7 @@ subscription.Dispose();
 
 ## Đổi tên và migration
 
-Người chỉnh catalog đổi tên row rồi bấm **Preview renames > Refactor usages and apply catalog**. Tool dùng `Utils.CodeRename` dùng chung để kiểm semantic ở Editor, Player và các nhánh điều kiện; GUID định nghĩa và GUID slot Data giữ nguyên. Người muốn hoàn tác refactor dùng **Undo applied rename and usages** (Apply hoặc Discard toàn bộ draft catalog trước; rename đang sửa cần Preview/Refactor) và xác nhận để đảo rename gần nhất trong catalog và source; Undo phần settings riêng khiến artifacts stale và cần Apply đúng tên.
+Người chỉnh catalog đổi tên row rồi bấm **Preview renames > Refactor usages and apply catalog**. Tool dùng runner Roslyn của pack để kiểm semantic ở Editor, Player và các nhánh điều kiện; GUID định nghĩa và GUID slot Data giữ nguyên. Người muốn hoàn tác refactor dùng **Undo applied rename and usages** (Apply hoặc Discard toàn bộ draft catalog trước; rename đang sửa cần Preview/Refactor) và xác nhận để đảo rename gần nhất trong catalog và source; Undo phần settings riêng khiến artifacts stale và cần Apply đúng tên.
 
 Người xóa row xem danh sách usages và trạng thái trước khi xác nhận. Tool yêu cầu gỡ usages trước và giữ dữ liệu đã lưu. Người thay target/schema thực hiện migration explicit qua snapshot `AchievementState` và `DataSdk.ImportAsync`; giữ GUID, cập nhật `AchievementProgress.Target/Schema`, chọn quy tắc chuyển `Steps`, kiểm kết quả import rồi boot lại. Pack trả `MigrationRequired` khi trạng thái lưu không khớp; pack không tự scale/reset progress.
 
@@ -120,8 +120,6 @@ Người bảo trì thêm `com.riseon.achievement` vào `testables` của projec
 
 Người kiểm lỗi ghi chạy riêng explicit test `RiseOn.Achievement.FaultTests.AchievementFaultTests.WriteFailureRetainsCommittedProgress` bằng `-testFilter` trong một process Unity mới. Data giữ lỗi write cho Flush diagnostics, nên fixture lỗi ghi kết thúc process sau khi kiểm snapshot và file vẫn nguyên.
 
-Người bảo trì kiểm bản này cùng Utils 6.0.0; project kiểm phát hành cài Utils từ registry RiseOn theo bảng dependency. Người viết test dùng assembly `RiseOn.Utils.TestSupport` để bảo vệ file/meta và dọn folder do test tạo.
-
 ## Lịch sử thay đổi
 
 Người nâng cấp đọc [CHANGELOG](CHANGELOG.md).
@@ -131,3 +129,7 @@ Người nâng cấp đọc [CHANGELOG](CHANGELOG.md).
 Người phân phối đọc [MIT](LICENSE.md).
 
 Người bảo trì dùng `Utils.CodeRename` dùng chung để hợp nhất symbol-bound edits từ Editor, Player và các nhánh điều kiện trong một preview; dev xem Paths trước khi Refactor, tạo preview mới nếu tập source hoặc bytes đã đổi.
+
+Người phát triển xem **Debug commands** trên trang settings của chính pack. Thiếu Debug có **Install**; sai major có cảnh báo và **Install supported Debug** đầu trang. Module riêng hỗ trợ `[3.0.0,4.0.0)`, không có asset hay trang settings riêng; chỉ thực hiện lệnh khi được gọi.
+
+Người bảo trì chạy `tools/test-debug-module.py` tại gốc repo với Unity/Odin/HiddenDesk, `--package Core --debug with` và `--package Core --debug without` để kiểm có/vắng Debug thật. Thêm `--no-odin` trong project mới để kiểm Requirements; script kiểm Editor, Android/iOS và EditMode/PlayMode.

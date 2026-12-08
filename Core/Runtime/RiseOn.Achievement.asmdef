@@ -4,8 +4,6 @@
   "references": [
     "RiseOn.Data",
     "RiseOn.Bootstrapper",
-    "RiseOn.Debug",
-    "RiseOn.Debug.Tools",
     "RiseOn.Utils"
   ],
   "includePlatforms": [],
