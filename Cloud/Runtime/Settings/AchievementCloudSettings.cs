@@ -14,10 +14,9 @@ namespace RiseOn.Achievement.Cloud {
         internal const string GeneratedDirectory = "Assets/RiseOn/Achievement.Cloud/Generated";
         [SerializeField] internal List<MappingSettings> mappings = new();
         [SerializeField] internal bool gameCenterBanner;
-        [SerializeField] internal BootStepSettings boot = DefaultBoot();
         [SerializeField, HideInInspector] internal string fingerprint;
         [SerializeField, HideInInspector] internal string appliedAuthoring;
         internal static AchievementCloudSettings Current => Resources.Load<AchievementCloudSettings>("RiseOnAchievementCloudSettings");
-        internal static BootStepSettings DefaultBoot() { var value = new BootStepSettings(); value.Stages.Add(new BootStageSettings("Bind", "Preparing platform achievements")); value.Actions.Clear(); return value; }
+
     }
 }

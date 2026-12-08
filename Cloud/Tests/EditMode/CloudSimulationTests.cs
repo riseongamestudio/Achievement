@@ -41,6 +41,8 @@ namespace RiseOn.Achievement.Cloud.Tests {
             static async Task Check() {
                 // Auth's overlay is a separate package view; this fixture exercises its real session without that view.
                 typeof(AuthSdk).GetField("editorStarted", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, null);
+                var progress = new ProgressAchievementKey(new Guid("d951d72386dc4cf1a50ac5e94991c84d"), "CloudSimulationProgress", 2, false);
+                AchievementCatalog.RegisterGenerated(CloudBinding.StateKey, new AchievementKey[] { progress });
                 Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.IsTrue((await AuthSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);

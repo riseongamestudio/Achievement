@@ -70,8 +70,8 @@ namespace RiseOn.Achievement.Cloud.Editor {
                         if (GUILayout.Button("Open core catalog")) SettingsService.OpenProjectSettings("Project/RiseOn/Achievement");
                     }
                 }
-                using (var section = Section.Foldout("AchievementCloud.Boot", "Boot", "Requires Achievement and Auth. Dispatch waits for BootSdk.Completed.", onFold: (expanded, recursive) => { if (recursive) Section.SetExpandedRecursively(tree.GetPropertyAtPath("boot"), expanded); })) {
-                    if (section.Open) { tree.GetPropertyAtPath("boot").Draw(new GUIContent("Cloud preparation")); if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
+                using (var section = Section.Foldout("AchievementCloud.Boot", "Boot", "Requires Achievement and Auth. Dispatch waits for BootSdk.Completed.")) {
+                    if (section.Open) { if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
                 }
                 using (var section = Section.Foldout("AchievementCloud.Simulation", "Simulation", "Uses the Auth simulation session and Achievement/Data fixture. No separate fake authentication.")) {
                     if (section.Open) {

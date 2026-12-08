@@ -4,6 +4,16 @@ Dành cho dev game và người bảo trì package; cấu trúc theo Keep a Chan
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-08
+
+- Người bảo trì chạy fixture mô phỏng/local cùng sandbox nhiều pack mà không phụ thuộc catalog có sẵn: Cloud khai progress key riêng, local chờ ghi cũ hoàn tất rồi chỉ boot slot test và phục hồi catalog sau test.
+
+
+### Thay đổi
+
+- Dev cấu hình lịch boot theo profile của Bootstrapper 4.0.0; pack khai mặc định qua `CreateDefaults()` và giữ cấu hình nghiệp vụ riêng.
+- Consumer nhận lỗi rõ khi chờ trước kích hoạt hoặc khi profile tắt step; dependency RiseOn khớp các version đã kiểm trong sandbox local.
+
 ## [2.0.2] - 2026-12-08
 
 ### Thay đổi

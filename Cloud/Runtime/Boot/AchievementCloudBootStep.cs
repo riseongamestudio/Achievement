@@ -7,9 +7,7 @@ namespace RiseOn.Achievement.Cloud {
     public sealed class AchievementCloudBootStep : BootStep {
         internal AchievementCloudBootStep() { }
         internal enum Stage { Bind }
-        private readonly BootStepSettings defaults = AchievementCloudSettings.DefaultBoot();
-        public override BootStepSettings Settings => AchievementCloudSettings.Current != null ? AchievementCloudSettings.Current.boot : defaults;
-        public override UnityEngine.Object SettingsOwner => AchievementCloudSettings.Current;
+        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings(); value.Stages.Add(new BootStageSettings("Bind", "Preparing platform achievements")); value.Actions.Clear(); return value; }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(AchievementSdk.Boot); declaration.Requires(AuthSdk.Boot); declaration.Stages<Stage>(); }
         public override Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context?.Begin(Stage.Bind);
