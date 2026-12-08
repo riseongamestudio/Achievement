@@ -5,9 +5,7 @@
     "RiseOn.Achievement",
     "RiseOn.Auth",
     "RiseOn.Data",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Debug",
-    "RiseOn.Debug.Tools"
+    "RiseOn.Bootstrapper"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR"

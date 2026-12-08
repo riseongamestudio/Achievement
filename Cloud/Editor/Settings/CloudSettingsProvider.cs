@@ -36,8 +36,10 @@ namespace RiseOn.Achievement.Cloud.Editor {
             pageDrawn = true;
             var previous = EditorGUIUtility.labelWidth; EditorGUIUtility.labelWidth = Mathf.Min(110, EditorGUIUtility.currentViewWidth * .36f);
             scroll = EditorGUILayout.BeginScrollView(scroll);
+            DebugModule.DrawIssues();
             if (message != null) EditorGUILayout.HelpBox(message, MessageType.Error);
             foreach (var issue in CloudArtifacts.Issues(EditorUserBuildSettings.activeBuildTarget)) issue.Draw();
+            DebugModule.Draw();
             var settings = AchievementCloudSettings.Current;
             if (settings != null) {
                 if (tree == null || drawn != settings) { tree?.Dispose(); drawn = settings; tree = PropertyTree.Create(settings); }

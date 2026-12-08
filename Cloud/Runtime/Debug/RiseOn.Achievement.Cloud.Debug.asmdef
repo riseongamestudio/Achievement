@@ -1,0 +1,21 @@
+{
+  "name": "RiseOn.Achievement.Cloud.Debug",
+  "rootNamespace": "RiseOn.Achievement.Cloud.Debug",
+  "references": [
+    "RiseOn.Achievement.Cloud",
+    "RiseOn.Debug",
+    "RiseOn.Debug.Tools"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "ACHIEVEMENT_CLOUD_SUPPORT_DEBUG",
+    "UNITY_EDITOR || DEBUG_TOOLS"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.debug",
+      "expression": "[3.0.0,4.0.0)",
+      "define": "ACHIEVEMENT_CLOUD_SUPPORT_DEBUG"
+    }
+  ]
+}
