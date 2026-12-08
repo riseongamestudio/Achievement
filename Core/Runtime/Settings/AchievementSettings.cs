@@ -19,11 +19,8 @@ namespace RiseOn.Achievement {
         internal const string GeneratedDirectory = "Assets/RiseOn/Achievement/Generated";
         [SerializeField] internal List<AchievementDefinition> definitions = new();
         [SerializeField, HideInInspector] internal string stateGuid = Guid.NewGuid().ToString("N");
-        [SerializeField] internal BootStepSettings boot = DefaultBoot();
         [SerializeField, HideInInspector] internal string appliedAuthoring;
         internal static AchievementSettings Current => Resources.Load<AchievementSettings>("RiseOnAchievementSettings");
-        internal static BootStepSettings DefaultBoot() {
-            var settings = new BootStepSettings(); settings.Stages.Add(new BootStageSettings("LoadLocal", "Loading achievements")); settings.Actions.Clear(); return settings;
-        }
+
     }
 }

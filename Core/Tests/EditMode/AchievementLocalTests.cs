@@ -15,11 +15,16 @@ namespace RiseOn.Achievement.Tests {
         private static readonly AchievementKey win = new(new Guid("845f00e4f3394b60ade27b1394de7492"), "FirstWin", 1, false);
         private static readonly ProgressAchievementKey ten = new(new Guid("846f00e4f3394b60ade27b1394de7492"), "WinTen", 10, true);
         private static readonly ProgressAchievementKey maximum = new(new Guid("847f00e4f3394b60ade27b1394de7492"), "Maximum", long.MaxValue, false);
+        private DataKey[] previousKeys;
         private static string Primary => Path.GetFullPath("Library/RiseOn/DataSimulation/Store/" + state.Id.ToString("N") + ".data");
 
         [UnitySetUp]
         public IEnumerator Setup() { return Run(async () => {
             AchievementSdk.Shutdown(); AchievementCatalog.Clear();
+            previousKeys = DataCatalog.Keys.ToArray();
+            var flush = await DataSdk.FlushAsync();
+            Assert.That(flush.IsSuccess || flush.Code is DataCode.NotInitialized, Is.True, flush.ToString());
+            typeof(DataCatalog).GetMethod("Clear", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, null);
             // Only this test slot is removed, inside the disposable project's Editor fixture.
 #pragma warning disable RODA001
             var directory = Path.GetDirectoryName(Primary);
@@ -32,7 +37,14 @@ namespace RiseOn.Achievement.Tests {
         }); }
 
         [UnityTearDown]
-        public IEnumerator Teardown() { return Run(async () => { await DataSdk.FlushAsync(); AchievementSdk.Shutdown(); AchievementCatalog.Clear(); }); }
+        public IEnumerator Teardown() { return Run(async () => {
+            try { await DataSdk.FlushAsync(); }
+            finally {
+                AchievementSdk.Shutdown(); AchievementCatalog.Clear();
+                typeof(DataCatalog).GetMethod("Clear", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, null);
+                foreach (var key in previousKeys ?? Array.Empty<DataKey>()) DataCatalog.RegisterGenerated(key);
+            }
+        }); }
 
         [Test]
         public void GettersDoNotBoot() {

@@ -89,8 +89,8 @@ namespace RiseOn.Achievement.Editor {
                     });
                 }
             }
-            using (var section = Section.Foldout("Achievement.Boot", "Boot", "Add AchievementSdk.Boot to the boot plan. It requires DataSdk.Boot.", onFold: (expanded, recursive) => { if (recursive) Section.SetExpandedRecursively(tree.GetPropertyAtPath(nameof(AchievementSettings.boot)), expanded); })) {
-                if (section.Open) { tree.GetPropertyAtPath(nameof(AchievementSettings.boot)).Draw(new GUIContent("Local preload")); if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
+            using (var section = Section.Foldout("Achievement.Boot", "Boot", "Add AchievementSdk.Boot to the boot plan. It requires DataSdk.Boot.")) {
+                if (section.Open) { if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
             }
             using (var section = Section.Foldout("Achievement.Simulation", "Simulation", "Uses the local Data Editor fixture. No Auth session or native service is required.")) {
                 if (section.Open) { if (GUILayout.Button("Open simulation")) AchievementSimulation.Open(); if (GUILayout.Button("Open Data")) SettingsService.OpenProjectSettings("Project/RiseOn/Data"); }

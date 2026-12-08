@@ -7,9 +7,9 @@ namespace RiseOn.Achievement {
     public sealed class AchievementBootStep : BootStep {
         internal AchievementBootStep() { }
         internal enum Stage { LoadLocal }
-        private readonly BootStepSettings defaults = AchievementSettings.DefaultBoot();
-        public override BootStepSettings Settings => AchievementSettings.Current != null ? AchievementSettings.Current.boot : defaults;
-        public override UnityEngine.Object SettingsOwner => AchievementSettings.Current;
+        public override BootStepSettings CreateDefaults() {
+            var settings = new BootStepSettings(); settings.Stages.Add(new BootStageSettings("LoadLocal", "Loading achievements")); settings.Actions.Clear(); return settings;
+        }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(DataSdk.Boot); declaration.Stages<Stage>(); }
         public override Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context?.Begin(Stage.LoadLocal);

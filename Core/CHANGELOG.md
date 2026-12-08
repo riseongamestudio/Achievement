@@ -4,6 +4,18 @@ Dành cho người tích hợp và bảo trì; định dạng theo Keep a Change
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-08
+
+- Người bảo trì chạy fixture mô phỏng/local cùng sandbox nhiều pack mà không phụ thuộc catalog có sẵn: Cloud khai progress key riêng, local chờ ghi cũ hoàn tất rồi chỉ boot slot test và phục hồi catalog sau test.
+
+- Người bảo trì preview rename chỉ phân tích assembly chứa key và các assembly tham chiếu, vẫn hợp nhất Editor/Player và scripts bị loại bởi điều kiện; không tạo Roslyn compilation cho mọi package không liên quan.
+
+
+### Thay đổi
+
+- Dev cấu hình lịch boot theo profile của Bootstrapper 4.0.0; pack khai mặc định qua `CreateDefaults()` và giữ cấu hình nghiệp vụ riêng.
+- Consumer nhận lỗi rõ khi chờ trước kích hoạt hoặc khi profile tắt step; dependency RiseOn khớp các version đã kiểm trong sandbox local.
+
 ## [1.0.4] - 2026-12-08
 
 ### Thay đổi

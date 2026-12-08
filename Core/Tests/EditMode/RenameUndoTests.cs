@@ -29,14 +29,12 @@ namespace RiseOn.Achievement.Tests {
                 var appliedBytes = paths.ToDictionary(path => path, File.ReadAllBytes);
                 var usageBytes = File.ReadAllBytes(usage);
                 if (!pending) {
-                    settings.boot.Enabled = false;
                     Assert.That(AchievementArtifacts.HasPending(settings), Is.False);
                     AchievementArtifacts.Refactor(settings, plan, true);
                     Assert.That(settings.definitions[0].symbol, Is.EqualTo("Earlier"));
                     Assert.That(settings.definitions[0].appliedSymbol, Is.EqualTo("Earlier"));
                     Assert.That(settings.definitions[0].previousSymbol, Is.Null.Or.Empty);
                     Assert.That(settings.definitions[1].symbol, Is.EqualTo("Other"));
-                    Assert.That(settings.boot.Enabled, Is.False);
                     Assert.That(AchievementArtifacts.HasPending(settings), Is.False);
                     var rewritten = File.ReadAllText(usage);
                     StringAssert.Contains("Alias.Earlier", rewritten);
