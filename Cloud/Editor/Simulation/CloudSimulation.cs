@@ -66,6 +66,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             var root = document.rootVisualElement; root.style.position = Position.Absolute; root.style.left = root.style.right = 24; root.style.top = 80;
             root.style.paddingLeft = root.style.paddingRight = root.style.paddingTop = root.style.paddingBottom = 12;
             root.style.backgroundColor = EditorGUIUtility.isProSkin ? new Color(.16f,.16f,.16f,.98f) : new Color(.92f,.92f,.92f,.98f); root.style.color = EditorGUIUtility.isProSkin ? Color.white : Color.black;
+            RiseOn.Utils.UIToolkitTheme.Apply(root, EditorGUIUtility.isProSkin);
             root.Add(new Label("ACHIEVEMENTS · Editor simulation"));
             foreach (var row in AchievementSdk.Load().Entries) root.Add(new Label($"{row.Key.Name}: local {row.Steps}/{row.Key.Target}"));
             root.Add(new Button(() => {

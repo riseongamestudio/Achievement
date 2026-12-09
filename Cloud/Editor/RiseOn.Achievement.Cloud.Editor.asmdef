@@ -9,7 +9,8 @@
     "RiseOn.Bootstrapper",
     "RiseOn.Utils.Editor",
     "LitMotion",
-    "LitMotion.Editor"
+    "LitMotion.Editor",
+    "RiseOn.Utils"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR"

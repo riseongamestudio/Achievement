@@ -4,6 +4,10 @@ Dành cho dev game và người bảo trì package; cấu trúc theo Keep a Chan
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-09
+
+- Dev dùng theme control chung của Utils cho toàn bộ control con trong view giả lập, kể cả thanh cuộn khi nội dung tràn.
+
 ## [3.0.0] - 2026-12-08
 
 - Người bảo trì chạy fixture mô phỏng/local cùng sandbox nhiều pack mà không phụ thuộc catalog có sẵn: Cloud khai progress key riêng, local chờ ghi cũ hoàn tất rồi chỉ boot slot test và phục hồi catalog sau test.
