@@ -2,10 +2,9 @@
 
 For Unity programmers: `com.riseon.achievement` manages local achievements, saves state via RiseOn Data and provides typed keys for the game to draw its own interface.
 
-## Table of contents
-
+## Contents
 - [Request](#request)
-- [Settings](#settings)
+- [Settings](#installation)
 - [Overview](#overview)
 - [Quick Guide](#quick-guide)
 - [Rename and migration](#rename-and-migration)
@@ -15,8 +14,7 @@ For Unity programmers: `com.riseon.achievement` manages local achievements, save
 - [Change history](#change-history)
 - [License](#license)
 
-## Request
-
+## Requirements
 Dev installs dependencies according to the table; UPM resolve version in package.json. Dev installs Odin separately before using the pack.
 
 | Package or tool | Minimum version | How to have | Dev used for |
@@ -32,8 +30,7 @@ Dev installs dependencies according to the table; UPM resolve version in package
 
 Dev installs the dependencies in the table from the registry. Local checkout developers can override with `file:` in their own test project.
 
-## Setting
-
+## Installation
 Developers from checkout added `Packages/manifest.json`:
 
 ```json
@@ -64,8 +61,7 @@ The game calls the API and disposes subscription on the main Unity thread. The g
 
 The game uses `entry.Visible`: hidden achievements without progress are hidden, if there are first steps, they are revealed. The game has a list UI, placeholder, gameplay rules, rewards and claims. Observer reports status, not reward request; The snapshot selected via Data import may be lower than the previous snapshot and is not automatically merged.
 
-## Quick guide
-
+## Quick start
 1. The integrator opens **Project Settings > RiseOn > Achievement**, clicks **Create settings**, adds rows `FirstWin` (target 1) and `WinTen` (target 10), and then clicks **Apply catalog**. Empty catalogs are also valid.
 2. After Unity compiles, the integrator opens **Data**, clicks **Apply catalog and preservation** to have Data generate preservation for the consumer model. Data automatically receives a slot `AchievementState` ; The game does not declare additional save keys.
 3. The integrator adds `AchievementSdk.Boot` to the boot plan. Bootstrapper itself requires `DataSdk.Boot` before this step.
@@ -103,8 +99,7 @@ People who edit source/artifacts see Issues at the top of the page; build blocks
 
 Dev uses **Discard unapplied catalog edits** to restore authoring to the time Apply or when creating settings; This operation keeps the source and Boot configuration. Devs use Preview/Refactor on the page before leaving if they want to edit the usages of the rename; The Apply/Discard box only applies the pack's catalog and artifacts. The developer who reopens the asset created before the snapshot needs to be applied once to get the Discard mark.
 
-## Ingredients
-
+## Components
 | Reader | Ingredients | Purpose |
 |---|---|---|
 | Games | [AchievementSdk](Runtime/AchievementSdk.cs) | Boot, read, mutate and subscribe |
@@ -120,8 +115,7 @@ The maintainer added `com.riseon.achievement` to the `testables` of the test pro
 
 The tester writes to separately explicitly test `RiseOn.Achievement.FaultTests.AchievementFaultTests.WriteFailureRetainsCommittedProgress` with `-testFilter` in a new Unity process. Data holds write errors for Flush diagnostics, so the write error fixture ends the process after checking the snapshot and the file remains intact.
 
-## Change history
-
+## Change log
 The upgrader reads [CHANGELOG](CHANGELOG.md).
 
 ## Startup profile
