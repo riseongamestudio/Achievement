@@ -1,6 +1,6 @@
 # Đóng góp
 
-Tác giả và reviewer đọc [luật RiseOn tại revision tooling đã pin](https://github.com/riseongamestudio/upm/blob/565cba7f0a274dcb5ffc368789ee53ddcad8a47b/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong Core/CHANGELOG.md trước khi phát hành.
+Tác giả và reviewer đọc [luật RiseOn tại revision tooling đã pin](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong Core/CHANGELOG.md trước khi phát hành.
 
 Tác giả giữ `.cs` UTF-8 BOM + CRLF, không newline cuối; comment tiếng Anh Mỹ. Tác giả giới hạn public API cho game/generated code, dùng Data làm nơi lưu duy nhất và giữ GUID qua rename. Người sửa Editor dùng Utils Section, Undo, DeferredSave; import/open/build chỉ kiểm artifacts, không sinh lại code hoặc sửa game.
 
