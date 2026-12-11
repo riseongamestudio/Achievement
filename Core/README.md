@@ -3,15 +3,15 @@
 For Unity programmers: `com.riseon.achievement` manages local achievements, saves state via RiseOn Data and provides typed keys for the game to draw its own interface.
 
 ## Contents
-- [Request](#request)
+- [Request](#requirements)
 - [Settings](#installation)
 - [Overview](#overview)
-- [Quick Guide](#quick-guide)
+- [Quick Guide](#quick-start)
 - [Rename and migration](#rename-and-migration)
 - [Tools](#tools)
-- [Ingredients](#ingredients)
+- [Ingredients](#components)
 - [Test](#test)
-- [Change history](#change-history)
+- [Change history](#change-log)
 - [License](#license)
 
 ## Requirements
