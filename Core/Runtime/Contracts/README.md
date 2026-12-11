@@ -1,9 +1,9 @@
-# Hợp đồng Achievement
+# Achievement Contract
 
-Game dùng `AchievementKey` cho unlock; key target lớn hơn 1 có kiểu `ProgressAchievementKey` để truyền tổng tiến độ. Game nhận snapshot bất biến gồm định nghĩa và số bước; game kiểm result trước khi đọc entries.
+The game uses `AchievementKey` for unlocking; key target greater than 1 has type `ProgressAchievementKey` to transmit total progress. The game receives an immutable snapshot including definition and number of steps; The game checks the result before reading the entries.
 
-Người làm migration chỉnh bản detached `AchievementState` qua Data; mỗi entry có GUID dạng N, Steps, Target và Schema. Người xóa định nghĩa giữ entry lưu để có thể khôi phục cùng GUID; entry mồ côi vẫn phải hợp lệ. Người đổi target/schema phải chuyển trạng thái explicit, không suy bước từ phần trăm nền tảng.
+Migration person edits detached version `AchievementState` via Data; Each entry has a GUID of the form N, Steps, Target and Schema. The definition eraser keeps the saved entry so it can be restored with the GUID; Orphaned entries must still be valid. The person who changes the target/schema must change the state explicitly, without any step from the platform.
 
-Game phân biệt `CommittedLocal`, `NoChange`, lỗi dữ liệu và `MigrationRequired`; game đọc `Result.Data` để giữ nguyên mã/phase/exception của Data. Game không dùng observer như một lệnh phát thưởng.
+The game distinguishes between `CommittedLocal`, `NoChange`, data errors and `MigrationRequired`; The game reads `Result.Data` to preserve Data's code/phase/exception. The game does not use observers as a reward command.
 
-[README chính](../../README.md)
+[Main README](../../README.md)

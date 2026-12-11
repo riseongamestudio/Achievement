@@ -1,7 +1,7 @@
-# Catalog và slot Data
+# Catalog and Data slots
 
-Người tích hợp bấm Apply tại Achievement để sinh `AchievementKeys.g.cs` và assembly `RiseOn.Achievement.Generated`. Data source generator xử lý `DataSlotAttribute`, tạo typed DataKey và đăng ký catalog Data; người tích hợp bấm Apply ở Data sau compile để cập nhật preservation.
+The integrator clicks Apply at Achievement to generate `AchievementKeys.g.cs` and assembly `RiseOn.Achievement.Generated` . Data source generator processes `DataSlotAttribute` , generates typed DataKey and registers Data catalog; The integrator clicks Apply in Data after compiling to update preservation.
 
-Người bảo trì giữ `stateGuid` khi đổi tên row, thêm/xóa định nghĩa hoặc đổi thứ tự. Người tích hợp dùng generated DataKey trong catalog Data để truy cập snapshot; không thêm một registry lưu thứ hai.
+Maintainers keep `stateGuid` when renaming rows, adding/removing definitions, or reordering. The integrator uses the generated DataKey in the Data catalog to access the snapshot; Do not add a second saved registry.
 
-[README chính](../../README.md)
+[Main README](../../README.md)
