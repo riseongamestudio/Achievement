@@ -19,5 +19,10 @@
     "url": "https://github.com/riseongamestudio/Achievement.git",
     "directory": "Core"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement/2.0.0/Core/README.md"
+  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement/2.0.0/Core/README.md",
+  "keywords": [
+    "achievement",
+    "progression",
+    "unity"
+  ]
 }
