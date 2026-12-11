@@ -4,6 +4,11 @@ Dành cho dev game và người bảo trì package; cấu trúc theo Keep a Chan
 
 ## [Unreleased]
 
+- Achievement.Cloud generated bindings no longer insert a linker assembly attribute, avoiding duplicates with other generators in the binding assembly.
+- Consumers do not need to declare `AlwaysLinkAssembly`; remove any temporary consumer declaration after upgrading to this version.
+- The EditMode fixture registers its own Data/Achievement state in a clean project instead of depending on a consumer-generated catalog.
+- The linked-pack review now validates generated registration as a consumer-owned contract, with pinned cross-pack generator coverage and metadata/byte checks.
+
 ## [3.0.1] - 2026-12-09
 
 - Dev dùng theme control chung của Utils cho toàn bộ control con trong view giả lập, kể cả thanh cuộn khi nội dung tràn.

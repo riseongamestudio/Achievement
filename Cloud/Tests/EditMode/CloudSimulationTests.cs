@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using RiseOn.Achievement;
 using RiseOn.Achievement.Cloud.Editor;
 using RiseOn.Auth;
 using RiseOn.Data;
@@ -42,7 +43,11 @@ namespace RiseOn.Achievement.Cloud.Tests {
                 // Auth's overlay is a separate package view; this fixture exercises its real session without that view.
                 typeof(AuthSdk).GetField("editorStarted", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, null);
                 var progress = new ProgressAchievementKey(new Guid("d951d72386dc4cf1a50ac5e94991c84d"), "CloudSimulationProgress", 2, false);
-                AchievementCatalog.RegisterGenerated(CloudBinding.StateKey, new AchievementKey[] { progress });
+                // A clean consumer project has no generated catalog files; own the fixture catalog explicitly.
+                var stateKey = new DataKey<AchievementState>(new Guid("7c9f6aaf0d4a4c8b8c5f0a3c9f1b2e77"), "CloudSimulationState", 1);
+                DataCatalog.RegisterGenerated(stateKey);
+                AchievementCatalog.RegisterGenerated(stateKey, new AchievementKey[] { progress });
+                CloudBinding.RegisterGenerated(stateKey, Array.Empty<CloudMapping>(), null, false);
                 Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.IsTrue((await AuthSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
@@ -51,7 +56,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
                 var incremented = await AchievementSdk.IncrementAsync(key, Math.Min(2, key.Target));
                 Assert.IsTrue(incremented.IsSuccess, incremented.ToString());
                 var fixture = CloudSimulationSettings.instance; var previous = fixture.outcome; fixture.outcome = CloudScenario.Success;
-                var stateKey = CloudBinding.StateKey; var mappings = CloudBinding.Mappings; var fingerprint = CloudBinding.Fingerprint; var banner = CloudBinding.Banner;
+                var mappings = CloudBinding.Mappings; var fingerprint = CloudBinding.Fingerprint; var banner = CloudBinding.Banner;
                 using var simulation = new CloudSimulation();
                 try {
                     var mapping = new CloudMapping(key.Id, key.Target, key.Schema, "simulation.fixture", "simulation.fixture");
@@ -64,7 +69,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
                     Assert.IsNotNull(document.rootVisualElement.Q<Button>());
                     // Dispose ends the pending native-like waiter and releases owned UI resources.
                     simulation.Dispose(); Assert.AreEqual(CloudCode.Stopped, (await showing).Code);
-                } finally { CloudBinding.RegisterGenerated(stateKey, mappings, fingerprint, banner); fixture.outcome = previous; }
+                } finally { CloudBinding.RegisterGenerated(stateKey, Array.Empty<CloudMapping>(), null, false); fixture.outcome = previous; }
             }
         }
     }
