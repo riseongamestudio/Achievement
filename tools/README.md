@@ -1,23 +1,66 @@
-# Check the Debug module
+# Optional Debug verification
 
-The maintainer passes `--hiddendesk <UPM>/tools/hiddendesk/hiddendesk.ps1` from checkout/bundle tooling which has `riseon.unity_process` and `UnityLifetime.cs` . All phases, including createProject and headless, use the same lifetime management helper, separate invocation logs and hidden desktops, keeping the Licensing Client shared. Full receipt at `<output>-reports/unity-invocations/<id>/process.json`, search version at `<log>.process.json`; UPM/IPC error returns 126, timeout returns 124 and causes phase failure. The publisher updates the public pin after the tooling is released; No local commit pin, not pushed yet.
+The `Optional Debug contracts` workflow runs a Python 3.11 stdlib contract suite
+on Ubuntu for every push and pull request. It checks the authored Core and Cloud
+asmdef guards, version ranges, references and dependency declarations. Mutation
+controls reject missing guards, broadened ranges and platform filters. It runs
+no Unity process and does not claim a compiler or consumer pass.
 
-Maintainer running Python 3.11+, Unity 6000.3.19f1 with valid Android/iOS and Odin on Windows:
+Run the same cheap contracts with:
 
- ```powershell
-This document records the current behavior and integration contract.
-``` 
+```text
+python -m unittest discover -s tools/tests -p test_debug_contracts.py
+```
 
-`--debug with` Modifier for Debug 3.0.1; Add `--package Cloud` to test both Core and Cloud. Cloud uses `--debug with` or `--debug unsupported`: fixture only changes Debug 3.0.1 metadata to 4.0.0 in LocalPackages to check the gate, does not declare support for Debug 4 API. Auth outside of this repo still depends on Debug and does not gate the Debug module according to the package; Cloud profile really cannot be without Debug. The person who tests the Cloud module without Debug uses `--package Cloud --debug without --auth-without-debug-fixture`: only Auth copy of Debug command directory and dependency manifest; Core Auth source remains the same. Report `auth-fixture.json` clearly states the type section. This is an out-of-scope dependency isolation fixture, not a native Auth consumer; Auth repo is not edited. Core `without` rejects dependency closure and pulls Debug.
+## Release coverage
 
-The tester adds `--no-odin` in the new output to check that only the expected Requirements errors remain; Add `--extra-source <path>` to check packages at the same time. Script copies source to LocalPackages, keeps logs/XML/compile JSON at `<output>-reports`, each process timeout 600 seconds. Tests using HiddenDesk `-batchmode -force-d3d11` ; compile using batchmode without graphics. Script to check Editor and Android/iOS player: Debug modules are only available in Editor when major is correct; The default player does not have DEBUG_TOOLS so it does not contain modules.
+Use the public pinned RiseOn tooling and its official batched Unity harness.
+Keep one receipt per representative profile, exact source/dependency identities,
+raw assembly inventories, process exit and the compiler/import diagnostics.
+An omitted required assembly is not proof that an optional assembly is absent:
+check forbidden names explicitly in the raw inventory.
 
-The CI operator provides runner `self-hosted, Windows, riseon-unity` , `RISEON_UNITY` , `RISEON_ODIN_SOURCE` , `RISEON_HIDDENDESK` , `RISEON_SOURCE_ROOT` (close the RiseOn repo to the correct revision to be checked). Workflow checks Core presence/absence, Cloud with real Debug, Cloud without Debug with fixture Auth and Cloud major gate, and two Odin profiles. The workflow configuration does not prove that the GitHub job has run. The consumer registry needs to be checked separately after the new version is served. Tests managed does not replace native or listen/sync evidence on the device.
+| Profile | Required evidence |
+| --- | --- |
+| Supported Debug, Odin, Core + Cloud | Editor inventory contains both Achievement Debug modules; the Final Android inventory contains both product runtimes and neither optional module. Reuse unchanged exact-input batch evidence. |
+| `core-debug-absent` | One Editor-only batch with real Core dependencies and no Debug/Auth/Cloud. Require Core runtime and Editor assemblies; forbid Debug, Debug.Tools and Achievement.Debug; confirm the resolved package graph has no Debug. |
+| `cloud-debug-unsupported` | One Editor-only batch with Core/Cloud and real unchanged Auth/Debug source. Change only the copied Debug manifest version to 4.0.0. Require Core/Cloud runtime and Editor assemblies plus Auth/Debug; forbid both Achievement Debug modules. This metadata fixture proves the version gate, not a future Debug 4 API. |
+| No Odin | The single fresh release consumer validates the exact expected Requirements diagnostics. Do not repeat that consumer for every Debug state. Keep the separately required post-serve consumer pair. |
+| Tester/native/platform acceptance | Keep the release's real BuildPlayer/native obligations and their exact candidate attribution. A symbol-injected script compile does not replace them. |
 
-Please check `--phase compile --debug-tools` to confirm Debug modules are present in Android/iOS player when DEBUG_TOOLS is enabled and Debug major is correct; Missing/wrong major will still be disqualified.
+The two missing-dependency/version boundaries need only Editor compilation:
+their false version/support guard is an independent AND constraint alongside
+`UNITY_EDITOR || DEBUG_TOOLS`. Both asmdefs have identical platform scope and no
+platform filters. The static suite checks that premise. Retain supported-profile
+Final Android and real Tester evidence; do not multiply these boundaries by
+Android, iOS or synthetic Tester symbols.
 
-The tester keeps a separate skip for Achievement fault explicit (runs a separate process) and nine cases of Data.Cloud native Apple wire need separate device evidence. The parser only accepts listed skips with 0 failed/inconclusive and at least one test passed, even if Unity/NUnit attaches the total state `Skipped:Ignored` ; Another skip causes the job to fail. The details are in XML and `.summary.json` , excluding native skip as checked.
+Changing guard declarations, optional command APIs, dependency closure or
+unconditional product references invalidates the affected representative
+profile. Rerun only that profile. Documentation/CI changes can reuse unchanged
+product evidence after byte/source-identity comparison. Preserve test discovery,
+nonzero-test and failed-run checks on every actual test operation; a compile-only
+profile is never described as a passing zero-test suite.
 
-Profile `--debug-tools` is a CompilePlayerScripts fixture with the correct set of Tester symbols inserted into the compiler by DebugBuild.BuildPlayer(Tester): DEBUG_BUILD_TESTER, DEBUG_TOOLS, DEBUG_REQUEST_ADAPTER. Do not set DEBUG_TOOLS alone because that is an invalid combination with Debug. Fixture does not call native build or bypass the build adapter's validator; Don't consider it a native BuildPlayer/IL2CPP check.
+## Retired Cartesian workflow
 
-Tester adds `--graphics` if Unity headless crashes on exit: test phases run D3D11 on HiddenDesk, do not bring the window to the user's desktop. CI with Odin uses this mode; No, Odin will still check the Requirements using non-graphical batchmode. An exit crash still causes the job to fail, but does not change to a pass because there is a report.
+The former self-hosted workflow declared ten cells. Its cancelled queued runs
+remain cancelled and are not passing evidence. Its duplicated broad package
+suites, isolated Explicit fault case and repeated Editor/Android/iOS launches
+are not required by this lean profile correction. Existing valid own-test and
+native acceptance still apply.
+
+| Historical cells | Disposition |
+| --- | --- |
+| Core/Cloud, supported Debug, Odin | One combined supported batch covers both; no repeated Core suite inside Cloud. |
+| Core without Debug, Odin | Genuine `core-debug-absent` boundary. |
+| Cloud unsupported Debug, Odin | Controlled `cloud-debug-unsupported` metadata boundary. |
+| Cloud without Debug, Odin | Synthetic isolation only: current Cloud requires Auth, which requires Debug. The old script removes copied Auth Debug commands and its dependency. This is not a genuine production consumer and is not an automatic release cell. |
+| Five no-Odin variants | One Requirements-only failure class, covered by the release consumer policy. |
+
+`test-debug-module.py` and `DebugMatrixChecks.cs` remain historical diagnostic
+tools. Do not run their default full matrix for a release. Their explicit Auth
+isolation option and injected Tester symbols must retain their fixture labels.
+`DebugMatrixChecks.Run` exits the Editor and must not be inserted into an official
+shared batch. Use the existing official compile operations instead. Do not set
+reserved Debug symbols or weaken a validator to make a profile pass.
