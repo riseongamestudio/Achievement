@@ -23,7 +23,7 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.achievement.cloud":"3.0.2"}}
+{"dependencies":{"com.riseon.achievement.cloud":"3.1.0"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -49,3 +49,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).
+
+## Before Google Play Games is set up
+
+See [Auth setup states](https://github.com/riseongamestudio/Auth/blob/v3.1.0/README.md#before-google-play-games-is-set-up). Keep the default manifest the Google plugin creates. With no platform IDs or constant links, Tester and Marketing builds warn once and keep achievements local. Final and ordinary Unity builds remain strict. Started, partial, stale, or invalid mappings block every request. iOS uses the same identifier states while Apple SDK and entitlement checks remain mandatory. Local achievement progress is retained for later synchronization; cloud Boot completes as Degraded when platform sync is absent.

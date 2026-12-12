@@ -4,6 +4,10 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-12
+
+- Tester/Marketing can build before platform achievement mappings exist; Final stays strict. Partial/stale bindings still block. Unconfigured runtime Boot keeps local achievements available and retains their progress for later sync, without constructing a native cloud adapter.
+
 ## [3.0.2] - 2026-12-11
 
 - Achievement.Cloud generated bindings no longer insert a linker assembly attribute, avoiding duplicates with other generators in the binding assembly.
@@ -62,7 +66,7 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [1.0.0] - 2026-12-05
 
-### Thêm
+### Added
 
 - Release documentation records the current behavior and migration facts for this version.
 - Release documentation records the current behavior and migration facts for this version.

@@ -10,7 +10,8 @@
     "RiseOn.Utils.Editor",
     "LitMotion",
     "LitMotion.Editor",
-    "RiseOn.Utils"
+    "RiseOn.Utils",
+    "RiseOn.Auth.Editor"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR"

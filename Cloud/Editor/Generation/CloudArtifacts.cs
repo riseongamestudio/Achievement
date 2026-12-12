@@ -7,6 +7,8 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
+using RiseOn.Auth;
+using RiseOn.Auth.Editor;
 using RiseOn.Utils.Editor;
 using UnityEditor;
 using UnityEditor.Build;
@@ -78,24 +80,39 @@ namespace RiseOn.Achievement.Cloud.Editor {
             var assembly = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new { name = "RiseOn.Achievement.Cloud.Generated", references = references.OrderBy(value => value, StringComparer.Ordinal).ToArray(), defineConstraints = new[] { "ODIN_INSPECTOR" } }));
             return (source, assembly, fingerprint);
         }
-        internal static List<SettingsIssue> Issues(BuildTarget target) {
-            var issues = new List<SettingsIssue>(); var settings = AchievementCloudSettings.Current;
+        internal static bool NotSetUp(AchievementCloudSettings settings, BuildTarget target) {
+            return !AchievementCloudSdk.HasPlatformMapping(settings, target is BuildTarget.Android ? AuthPlatform.Android : AuthPlatform.IOS);
+        }
+        internal static List<SettingsIssue> Issues(BuildTarget target, bool building = false) { return Issues(target, AchievementCloudSettings.Current, building); }
+        internal static List<SettingsIssue> Issues(BuildTarget target, AchievementCloudSettings settings, bool building) {
+            var issues = new List<SettingsIssue>();
             if (target is not (BuildTarget.Android or BuildTarget.iOS)) { issues.Add(SettingsIssue.Info("Achievement.Cloud returns Unsupported on this Player target; local achievements remain available.", "Open Achievement", () => SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"))); return issues; }
-            if (settings == null) { issues.Add(new(BuildTarget.NoTarget, true, "Create cloud mappings after applying the core Achievement catalog.", "Create settings", CloudSettingsProvider.CreateAsset)); return issues; }
-            Exception failure = null; (byte[] source, byte[] assembly, string fingerprint) generated = default;
-            try { generated = Generate(settings); } catch (Exception error) { failure = error; }
-            if (failure != null) { issues.Add(new(BuildTarget.NoTarget, true, failure.Message, "Open core catalog", () => SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"))); return issues; }
-            if (generated.fingerprint != settings.fingerprint || !Matches(SourcePath, generated.source) || !Matches(AssemblyPath, generated.assembly)) issues.Add(new(BuildTarget.NoTarget, true, "Cloud bindings are missing or stale. Review mapping changes, then Apply.", "Apply bindings", () => Apply(settings)));
+            if (settings == null && File.Exists(AchievementCloudSettings.AssetPath)) { issues.Add(new(target, true, "Cannot load the Achievement.Cloud settings asset. Repair or restore it before building.", "Select settings", () => UnityEditor.Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(AchievementCloudSettings.AssetPath))); return issues; }
             if (target is BuildTarget.iOS) {
                 var packages = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages();
                 if (!packages.Any(package => package.name is "com.apple.unityplugin.gamekit" && package.version is "4.1.0") || !packages.Any(package => package.name is "com.apple.unityplugin.core" && package.version is "3.3.0")) issues.Add(new(BuildTarget.iOS, true, "Install Apple GameKit 4.1.0 and Core 3.3.0 on macOS before building iOS.", "Open install instructions", () => AssetDatabase.OpenAsset(AssetDatabase.LoadAssetAtPath<TextAsset>("Packages/com.riseon.achievement.cloud/README.md"))));
             }
+            var notSetUp = NotSetUp(settings, target);
+            if (notSetUp) {
+                var message = $"Achievement.Cloud ({target}): Not set up. This build has no platform achievement sync or native achievement UI; local progress is retained for later sync. Create cloud mappings after applying the core Achievement catalog.";
+                Action setup = settings == null ? CloudSettingsProvider.CreateAsset : CloudSettingsProvider.Open;
+                issues.Add(building ? new(target, !AuthBuild.AllowsNotSetUp, message, "Set up mappings", setup) : SettingsIssue.Info(message, "Set up mappings", setup));
+                if ((settings == null || string.IsNullOrEmpty(settings.fingerprint) && string.IsNullOrEmpty(settings.appliedAuthoring)) && !File.Exists(SourcePath) && !File.Exists(AssemblyPath)) return issues;
+            } else if (target is BuildTarget.Android && AuthBuild.IsGooglePlayGamesNotSetUp) issues.Add(new(target, true, "Achievement mappings exist but Google Play Games is not set up. Complete Google setup before building.", "Open Auth setup", () => SettingsService.OpenProjectSettings("Project/RiseOn/Auth")));
+            if (settings == null) { issues.Add(new(target, true, "Cloud bindings are missing or stale. Review mapping changes, then Apply.", "Create settings", CloudSettingsProvider.CreateAsset)); return issues; }
+            Exception failure = null; (byte[] source, byte[] assembly, string fingerprint) generated = default;
+            try { generated = Generate(settings); } catch (Exception error) { failure = error; }
+            if (failure != null) { issues.Add(new(BuildTarget.NoTarget, true, failure.Message, "Open core catalog", () => SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"))); return issues; }
+            try {
+                if (generated.fingerprint != settings.fingerprint || !Matches(SourcePath, generated.source) || !Matches(AssemblyPath, generated.assembly)) issues.Add(new(BuildTarget.NoTarget, true, "Cloud bindings are missing or stale. Review mapping changes, then Apply.", "Apply bindings", () => Apply(settings)));
+            } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { issues.Add(new(target, true, "Cannot read cloud binding artifacts: " + error.Message, "Open mappings", CloudSettingsProvider.Open)); }
             var keys = Keys();
+            if (!notSetUp && keys.Any(key => !settings.mappings.Any(row => row.key == key.guid))) issues.Add(new(target, true, "Platform mappings are partial. Map every core Achievement key, then Apply.", "Edit mappings", CloudSettingsProvider.Open));
             foreach (var row in settings.mappings) {
                 var key = keys.First(value => value.guid == row.key);
                 var android = Constant(row).value;
-                if (string.IsNullOrWhiteSpace(android) || key.target > int.MaxValue) issues.Add(new(BuildTarget.Android, true, key.name + ": Android needs an ID and a target within Int32 matching Play Console.", "Open Play Console", () => Application.OpenURL("https://play.google.com/console")));
-                if (string.IsNullOrWhiteSpace(row.iosId)) issues.Add(new(BuildTarget.iOS, true, key.name + ": iOS needs an App Store Connect achievement ID.", "Open App Store Connect", () => Application.OpenURL("https://appstoreconnect.apple.com")));
+                if (!notSetUp && (string.IsNullOrWhiteSpace(android) || key.target > int.MaxValue)) issues.Add(new(BuildTarget.Android, true, key.name + ": Android needs an ID and a target within Int32 matching Play Console.", "Open Play Console", () => Application.OpenURL("https://play.google.com/console")));
+                if (!notSetUp && string.IsNullOrWhiteSpace(row.iosId)) issues.Add(new(BuildTarget.iOS, true, key.name + ": iOS needs an App Store Connect achievement ID.", "Open App Store Connect", () => Application.OpenURL("https://appstoreconnect.apple.com")));
             }
             foreach (var group in settings.mappings.Select(row => Constant(row).value).Where(value => !string.IsNullOrWhiteSpace(value)).GroupBy(value => value, StringComparer.Ordinal).Where(group => group.Count() > 1)) issues.Add(new(BuildTarget.Android, true, "Android mappings share a platform ID: " + group.Key, "Edit mappings", CloudSettingsProvider.Open));
             foreach (var group in settings.mappings.Where(row => !string.IsNullOrWhiteSpace(row.iosId)).GroupBy(row => row.iosId, StringComparer.Ordinal).Where(group => group.Count() > 1)) issues.Add(new(BuildTarget.iOS, true, "iOS mappings share a platform ID: " + group.Key, "Edit mappings", CloudSettingsProvider.Open));
@@ -124,6 +141,10 @@ namespace RiseOn.Achievement.Cloud.Editor {
     }
     internal sealed class CloudBuildGuard : IPreprocessBuildWithReport {
         public int callbackOrder => 0;
-        public void OnPreprocessBuild(BuildReport report) { var issue = CloudArtifacts.Issues(report.summary.platform).FirstOrDefault(value => value.Blocking); if (issue != null) throw new BuildFailedException(issue.Message); }
+        public void OnPreprocessBuild(BuildReport report) {
+            var issues = CloudArtifacts.Issues(report.summary.platform, true);
+            var issue = issues.FirstOrDefault(value => value.Blocking); if (issue != null) throw new BuildFailedException(issue.Message);
+            foreach (var warning in issues.Where(value => value.Message.Contains(": Not set up."))) UnityEngine.Debug.LogWarning(warning.Message);
+        }
     }
 }

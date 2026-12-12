@@ -8,7 +8,10 @@
     "RiseOn.Auth",
     "RiseOn.Data",
     "RiseOn.Bootstrapper",
-    "RiseOn.Utils.Editor"
+    "RiseOn.Utils.Editor",
+    "RiseOn.Debug",
+    "RiseOn.Debug.Editor",
+    "RiseOn.Auth.Editor"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR"

@@ -4,6 +4,10 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-12
+
+- Translate the remaining released-section heading to English. Runtime and public APIs are unchanged.
+
 ## [2.0.0] - 2026-12-08
 
 - Release documentation records the current behavior and migration facts for this version.
@@ -62,7 +66,7 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [1.0.0] - 2026-12-05
 
-### Thêm
+### Added
 
 - Release documentation records the current behavior and migration facts for this version.
 - Release documentation records the current behavior and migration facts for this version.

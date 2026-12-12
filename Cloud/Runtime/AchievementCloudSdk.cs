@@ -13,10 +13,12 @@ namespace RiseOn.Achievement.Cloud {
         internal static Func<ICloudPlatform> gameKitPlatform;
         internal static CloudRetryResult Diagnostics => session?.Last;
         private static bool unsupportedReported;
+        private static bool notSetUp;
+        private static bool notSetUpReported;
         internal static bool Supported => Application.platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer or RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor;
-        private static CloudResult Unavailable(string operation) { return new(Supported ? CloudCode.NotInitialized : CloudCode.Unsupported, operation, detail: Supported ? "Run AchievementCloudSdk.Boot first." : "Achievement.Cloud supports Android, iOS, and Editor simulation; local achievements remain available."); }
+        private static CloudResult Unavailable(string operation) { return new(notSetUp ? CloudCode.NotReady : Supported ? CloudCode.NotInitialized : CloudCode.Unsupported, operation, detail: notSetUp ? "Platform achievements are not set up in this build; local progress is retained for later sync." : Supported ? "Run AchievementCloudSdk.Boot first." : "Achievement.Cloud supports Android, iOS, and Editor simulation; local achievements remain available."); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() { unsupportedReported = false; Shutdown(); CloudBinding.Clear(); }
+        private static void Reset() { unsupportedReported = false; notSetUpReported = false; Shutdown(); CloudBinding.Clear(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Capture() { CloudThread.Capture(); }
         internal static CloudResult Open() {
@@ -27,6 +29,14 @@ namespace RiseOn.Achievement.Cloud {
                 return result;
             }
             var settings = AchievementCloudSettings.Current;
+            if (!Application.isEditor && !HasPlatformMapping(settings, AuthSdk.State.Platform)) {
+                notSetUp = true;
+                if (!notSetUpReported) {
+                    notSetUpReported = true;
+                    if (AuthSdk.State.Status is not AuthStatus.LocalOnly || AuthSdk.State.Error?.Code is not AuthCode.Configuration) UnityEngine.Debug.LogWarning("RiseOn Achievement.Cloud: Platform achievements are not set up in this build; local progress is retained for later sync.");
+                }
+                return Unavailable("Boot");
+            }
             if (CloudBinding.StateKey == null || CloudBinding.Mappings == null || settings == null || settings.fingerprint != CloudBinding.Fingerprint) return new(CloudCode.InvalidMapping, "Boot", detail: "Create and Apply Achievement.Cloud bindings.");
             var snapshot = AchievementSdk.Load(); if (!snapshot.Result.IsSuccess) return new(CloudCode.DataFailure, "Boot", detail: snapshot.Result.ToString());
             try {
@@ -60,6 +70,13 @@ namespace RiseOn.Achievement.Cloud {
         public static Task<CloudLoadResult> LoadAsync(bool forceReload = false, CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudLoadResult(new(CloudCode.Canceled, "Load"))) : session == null ? Task.FromResult(new CloudLoadResult(Unavailable("Load"))) : CloudThread.Wait(session.Load(forceReload), token, () => new CloudLoadResult(new(CloudCode.Canceled, "Load")))); }
         public static Task<CloudResult> ShowAsync(CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudResult(CloudCode.Canceled, "Show")) : session == null ? Task.FromResult(Unavailable("Show")) : CloudThread.Wait(session.Show(), token, () => new CloudResult(CloudCode.Canceled, "Show"))); }
         private static void Focus(bool focused) { if (focused) session?.Trigger(); }
-        internal static void Shutdown() { Application.focusChanged -= Focus; Application.quitting -= Shutdown; local?.Dispose(); auth?.Dispose(); local = null; auth = null; session?.Dispose(); session = null; }
+        internal static bool HasPlatformMapping(AchievementCloudSettings settings, AuthPlatform platform) {
+            return settings != null && settings.mappings.Exists(row => platform switch {
+                AuthPlatform.Android => !string.IsNullOrWhiteSpace(row.androidId) || !string.IsNullOrWhiteSpace(row.androidConstant),
+                AuthPlatform.IOS => !string.IsNullOrWhiteSpace(row.iosId),
+                _ => false
+            });
+        }
+        internal static void Shutdown() { notSetUp = false; Application.focusChanged -= Focus; Application.quitting -= Shutdown; local?.Dispose(); auth?.Dispose(); local = null; auth = null; session?.Dispose(); session = null; }
     }
 }
