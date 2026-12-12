@@ -47,6 +47,13 @@ internal static class DebugMatrixChecks {
         int exitCode = result.ok ? 0 : 1;
         // Leave the compilation callback before Unity tears down its native compiler workers.
         EditorApplication.delayCall += () => EditorApplication.Exit(exitCode);
+
+        static string Argument(string name) {
+            var arguments = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(arguments, name);
+            if (index < 0 || index + 1 >= arguments.Length) throw new ArgumentException("Missing " + name);
+            return arguments[index + 1];
+        }
     }
     public static void PrepareDependencies() {
         try {
@@ -101,10 +108,5 @@ internal static class DebugMatrixChecks {
             AssetDatabase.SaveAssets(); EditorApplication.Exit(0);
         } catch (Exception error) { Debug.LogException(error.GetBaseException()); EditorApplication.Exit(1); }
     }
-    private static string Argument(string name) {
-        var arguments = Environment.GetCommandLineArgs();
-        int index = Array.IndexOf(arguments, name);
-        if (index < 0 || index + 1 >= arguments.Length) throw new ArgumentException("Missing " + name);
-        return arguments[index + 1];
-    }
+
 }

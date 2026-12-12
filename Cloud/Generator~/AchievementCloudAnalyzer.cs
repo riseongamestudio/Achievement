@@ -17,37 +17,39 @@ namespace RiseOn.Achievement.Cloud.Generator {
                 if (!start.Compilation.ReferencedAssemblyNames.Any(value => value.Name is "RiseOn.Achievement.Cloud")) return;
                 start.RegisterOperationAction(Check, OperationKind.Invocation, OperationKind.MethodReference, OperationKind.PropertyReference, OperationKind.FieldReference);
             });
-        }
-        private static void Check(OperationAnalysisContext context) {
-            ISymbol member = context.Operation switch { IInvocationOperation call => call.TargetMethod, IMethodReferenceOperation method => method.Method, IPropertyReferenceOperation property => property.Property, IFieldReferenceOperation field => field.Field, _ => null };
-            if (member == null) return;
-            var type = member.ContainingType?.ToDisplayString(); var assembly = member.ContainingAssembly?.Name; var name = member.Name;
-            string replacement = null; var outside = false;
-            if (assembly is "Google.Play.Games" && type is "GooglePlayGames.PlayGamesPlatform" or "GooglePlayGames.BasicApi.IPlayGamesClient" or "GooglePlayGames.Android.AndroidClient") {
-                replacement = name switch {
-                    "ReportProgress" or "UnlockAchievement" or "IncrementAchievement" or "SetStepsAtLeast" => "AchievementSdk.UnlockAsync or AchievementSdk.IncrementAsync(totalSteps)",
-                    "LoadAchievements" => "AchievementCloudSdk.LoadAsync", "ShowAchievementsUI" => "AchievementCloudSdk.ShowAsync", _ => null
-                };
-                outside = name is "RevealAchievement" or "ResetAllAchievements";
-            }
-            if (assembly is "Apple.GameKit") {
-                if (type is "Apple.GameKit.GKAchievement") {
-                    replacement = name switch { "Report" or "PercentComplete" or "Init" => "AchievementSdk.UnlockAsync or AchievementSdk.IncrementAsync(totalSteps)", "LoadAchievements" => "AchievementCloudSdk.LoadAsync", _ => null };
-                    outside = name is "ResetAchievements";
+
+            static void Check(OperationAnalysisContext context) {
+                ISymbol member = context.Operation switch { IInvocationOperation call => call.TargetMethod, IMethodReferenceOperation method => method.Method, IPropertyReferenceOperation property => property.Property, IFieldReferenceOperation field => field.Field, _ => null };
+                if (member == null) return;
+                var type = member.ContainingType?.ToDisplayString(); var assembly = member.ContainingAssembly?.Name; var name = member.Name;
+                string replacement = null; var outside = false;
+                if (assembly is "Google.Play.Games" && type is "GooglePlayGames.PlayGamesPlatform" or "GooglePlayGames.BasicApi.IPlayGamesClient" or "GooglePlayGames.Android.AndroidClient") {
+                    replacement = name switch {
+                        "ReportProgress" or "UnlockAchievement" or "IncrementAchievement" or "SetStepsAtLeast" => "AchievementSdk.UnlockAsync or AchievementSdk.IncrementAsync(totalSteps)",
+                        "LoadAchievements" => "AchievementCloudSdk.LoadAsync", "ShowAchievementsUI" => "AchievementCloudSdk.ShowAsync", _ => null
+                    };
+                    outside = name is "RevealAchievement" or "ResetAllAchievements";
                 }
-                if (type is "Apple.GameKit.GKAchievementDescription" && name is "LoadAchievementDescriptions" or "LoadImage") replacement = "AchievementCloudSdk.LoadAsync";
-                if (type is "Apple.GameKit.GKGameCenterViewController" && name is "InitWithAchievement" or "InitWithAchievementID") replacement = "AchievementCloudSdk.ShowAsync";
-                if (type is "Apple.GameKit.GKGameCenterViewControllerState" && name is "Achievements") replacement = "AchievementCloudSdk.ShowAsync";
+                if (assembly is "Apple.GameKit") {
+                    if (type is "Apple.GameKit.GKAchievement") {
+                        replacement = name switch { "Report" or "PercentComplete" or "Init" => "AchievementSdk.UnlockAsync or AchievementSdk.IncrementAsync(totalSteps)", "LoadAchievements" => "AchievementCloudSdk.LoadAsync", _ => null };
+                        outside = name is "ResetAchievements";
+                    }
+                    if (type is "Apple.GameKit.GKAchievementDescription" && name is "LoadAchievementDescriptions" or "LoadImage") replacement = "AchievementCloudSdk.LoadAsync";
+                    if (type is "Apple.GameKit.GKGameCenterViewController" && name is "InitWithAchievement" or "InitWithAchievementID") replacement = "AchievementCloudSdk.ShowAsync";
+                    if (type is "Apple.GameKit.GKGameCenterViewControllerState" && name is "Achievements") replacement = "AchievementCloudSdk.ShowAsync";
+                }
+                if (assembly != null && assembly.StartsWith("UnityEngine", StringComparison.Ordinal)) {
+                    if (type is "UnityEngine.Social" or "UnityEngine.SocialPlatforms.ISocialPlatform" or "UnityEngine.SocialPlatforms.GameCenter.GameCenterPlatform") replacement = name switch {
+                        "ReportProgress" or "CreateAchievement" => "AchievementSdk.UnlockAsync or AchievementSdk.IncrementAsync(totalSteps)",
+                        "LoadAchievements" or "LoadAchievementDescriptions" => "AchievementCloudSdk.LoadAsync", "ShowAchievementsUI" => "AchievementCloudSdk.ShowAsync", _ => null
+                    };
+                    if (type is "UnityEngine.SocialPlatforms.IAchievement" && name is "ReportProgress" or "percentCompleted") replacement = "AchievementSdk.UnlockAsync or AchievementSdk.IncrementAsync(totalSteps)";
+                }
+                if (outside) context.ReportDiagnostic(Diagnostic.Create(raw, context.Operation.Syntax.GetLocation(), member.ToDisplayString()));
+                else if (replacement != null) context.ReportDiagnostic(Diagnostic.Create(wrapped, context.Operation.Syntax.GetLocation(), replacement, member.ToDisplayString()));
             }
-            if (assembly != null && assembly.StartsWith("UnityEngine", StringComparison.Ordinal)) {
-                if (type is "UnityEngine.Social" or "UnityEngine.SocialPlatforms.ISocialPlatform" or "UnityEngine.SocialPlatforms.GameCenter.GameCenterPlatform") replacement = name switch {
-                    "ReportProgress" or "CreateAchievement" => "AchievementSdk.UnlockAsync or AchievementSdk.IncrementAsync(totalSteps)",
-                    "LoadAchievements" or "LoadAchievementDescriptions" => "AchievementCloudSdk.LoadAsync", "ShowAchievementsUI" => "AchievementCloudSdk.ShowAsync", _ => null
-                };
-                if (type is "UnityEngine.SocialPlatforms.IAchievement" && name is "ReportProgress" or "percentCompleted") replacement = "AchievementSdk.UnlockAsync or AchievementSdk.IncrementAsync(totalSteps)";
-            }
-            if (outside) context.ReportDiagnostic(Diagnostic.Create(raw, context.Operation.Syntax.GetLocation(), member.ToDisplayString()));
-            else if (replacement != null) context.ReportDiagnostic(Diagnostic.Create(wrapped, context.Operation.Syntax.GetLocation(), replacement, member.ToDisplayString()));
         }
+
     }
 }

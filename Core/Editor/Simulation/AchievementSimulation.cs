@@ -16,25 +16,27 @@ namespace RiseOn.Achievement.Editor {
             EditorGUILayout.HelpBox(status, MessageType.Info);
             if (EditorApplication.isPlaying) { EditorGUILayout.HelpBox("Use the Achievement panel in Debug while playing. Simulation cannot reopen the runtime store.", MessageType.Info); return; }
             using (new EditorGUI.DisabledScope(busy)) {
-                if (GUILayout.Button("Open local fixture")) Run(async () => { AchievementSdk.Shutdown(); var boot = await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None); status = boot.Failure?.Message ?? boot.Reason ?? boot.Source; if (boot.AllowsDependents) status = AchievementSdk.Open().ToString(); });
+                if (GUILayout.Button("Open local fixture")) Run(this, async () => { AchievementSdk.Shutdown(); var boot = await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None); status = boot.Failure?.Message ?? boot.Reason ?? boot.Source; if (boot.AllowsDependents) status = AchievementSdk.Open().ToString(); });
                 total = EditorGUILayout.LongField("Total steps", total);
                 scroll = EditorGUILayout.BeginScrollView(scroll);
                 var snapshot = AchievementSdk.Load();
                 foreach (var entry in snapshot.Entries) {
                     EditorGUILayout.LabelField(entry.Key.Name, $"{entry.Steps}/{entry.Key.Target}");
                     EditorGUILayout.LabelField("State", $"Completed {entry.Completed}, visible {entry.Visible}");
-                    if (GUILayout.Button("Unlock " + entry.Key.Name)) Run(async () => status = (await AchievementSdk.UnlockAsync(entry.Key)).ToString());
-                    if (entry.Key is ProgressAchievementKey progress && GUILayout.Button("Set total for " + entry.Key.Name)) Run(async () => status = (await AchievementSdk.IncrementAsync(progress, total)).ToString());
+                    if (GUILayout.Button("Unlock " + entry.Key.Name)) Run(this, async () => status = (await AchievementSdk.UnlockAsync(entry.Key)).ToString());
+                    if (entry.Key is ProgressAchievementKey progress && GUILayout.Button("Set total for " + entry.Key.Name)) Run(this, async () => status = (await AchievementSdk.IncrementAsync(progress, total)).ToString());
                 }
                 EditorGUILayout.EndScrollView();
-                if (GUILayout.Button("Reset Achievement fixture")) Run(async () => {
+                if (GUILayout.Button("Reset Achievement fixture")) Run(this, async () => {
                     if (!EditorUtility.DisplayDialog("Reset Achievement fixture", "Reset only the Achievement Data slot in the Editor fixture?", "Reset", "Cancel")) return;
                     var key = AchievementCatalog.StateKey ?? throw new InvalidOperationException("Apply and open the fixture first.");
                     var read = DataSdk.Load(key); status = (await DataSdk.ResetAsync(key, read.Version)).ToString();
                 });
             }
+
+            static async void Run(AchievementSimulation context, Func<Task> action) { context.busy = true; try { await action(); } catch (Exception error) { context.status = error.ToString(); } finally { context.busy = false; context.Repaint(); } }
         }
-        private async void Run(Func<Task> action) { busy = true; try { await action(); } catch (Exception error) { status = error.ToString(); } finally { busy = false; Repaint(); } }
+
     }
     [InitializeOnLoad] internal static class AchievementEditorLifetime {
         static AchievementEditorLifetime() { AssemblyReloadEvents.beforeAssemblyReload += AchievementSdk.Shutdown; EditorApplication.quitting += AchievementSdk.Shutdown; EditorApplication.playModeStateChanged += state => { if (state is PlayModeStateChange.ExitingEditMode or PlayModeStateChange.ExitingPlayMode) AchievementSdk.Shutdown(); }; }

@@ -25,74 +25,77 @@ namespace RiseOn.Achievement.Cloud.Tests {
                 }
                 CompleteRows();
             } finally { UnityEngine.Object.DestroyImmediate(settings); }
-        }
-        private static void FreshEmptyRows() {
-            Assert.That(AchievementCloudSettings.Current, Is.Null, "Run the validator table with isolated settings.");
-            using var outputs = new GeneratedFiles(CloudArtifacts.SourcePath, CloudArtifacts.AssemblyPath);
-            try {
-                if (File.Exists(CloudArtifacts.SourcePath)) File.Delete(CloudArtifacts.SourcePath);
-                if (File.Exists(CloudArtifacts.AssemblyPath)) File.Delete(CloudArtifacts.AssemblyPath);
-                CloudSettingsProvider.CreateAsset();
-                var settings = AchievementCloudSettings.Current;
-                Assert.That(settings, Is.Not.Null);
-                Assert.That(settings.mappings, Is.Empty);
-                Assert.That(settings.appliedAuthoring, Is.EqualTo(CloudArtifacts.Authoring(settings)));
-                var initial = settings.appliedAuthoring;
-                foreach (var type in new[] { DebugBuildType.Final, DebugBuildType.Tester, DebugBuildType.Marketing }) using (new RequestScope(type)) {
-                    Assert.That(CloudArtifacts.NotSetUp(settings, BuildTarget.Android), Is.True);
-                    Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.EqualTo(type is DebugBuildType.Final), "fresh setup/" + type);
-                    var information = CloudArtifacts.Issues(BuildTarget.Android, settings, false);
-                    Assert.That(information.Any(issue => issue.Blocking), Is.False, "fresh settings information/" + type);
-                    Assert.That(information.Count(issue => issue.Message.Contains(": Not set up.")), Is.EqualTo(1));
-                    settings.mappings.Add(new MappingSettings { key = "unlinked" });
-                    Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "partial empty mapping/" + type);
-                    settings.mappings.Clear();
-                    settings.fingerprint = "previously-applied";
-                    Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "previous fingerprint/" + type);
-                    settings.fingerprint = null;
-                    settings.appliedAuthoring = "{\"mappings\":[{\"androidId\":\"previous\"}],\"gameCenterBanner\":false}";
-                    Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "previous authoring/" + type);
-                    settings.appliedAuthoring = initial;
-                    foreach (var path in new[] { CloudArtifacts.SourcePath, CloudArtifacts.AssemblyPath }) {
-                        Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllText(path, "stale");
-                        Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "stale output/" + path + "/" + type);
-                        Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, false).Any(issue => issue.Blocking), Is.True, "stale settings/" + path + "/" + type);
-                        File.Delete(path);
-                    }
-                }
-            } finally { AssetDatabase.DeleteAsset(AchievementCloudSettings.AssetPath); }
-        }
-        private static void CompleteRows() {
-            var core = AssetDatabase.LoadAssetAtPath<ScriptableObject>(CloudArtifacts.CorePath);
-            var created = core == null;
-            if (created) {
-                var type = typeof(RiseOn.Achievement.AchievementSdk).Assembly.GetType("RiseOn.Achievement.AchievementSettings");
-                core = ScriptableObject.CreateInstance(type); Directory.CreateDirectory(Path.GetDirectoryName(CloudArtifacts.CorePath)); AssetDatabase.CreateAsset(core, CloudArtifacts.CorePath);
-            }
-            var previous = EditorJsonUtility.ToJson(core);
-            var settings = ScriptableObject.CreateInstance<AchievementCloudSettings>();
-            try {
-                if (CloudArtifacts.Keys().Length is 0) {
-                    using var serialized = new SerializedObject(core); var definitions = serialized.FindProperty("definitions"); definitions.arraySize = 1;
-                    var row = definitions.GetArrayElementAtIndex(0); row.FindPropertyRelative("guid").stringValue = Guid.NewGuid().ToString("N"); row.FindPropertyRelative("symbol").stringValue = "Fixture";
-                    row.FindPropertyRelative("target").longValue = 1; row.FindPropertyRelative("schema").intValue = 1; serialized.ApplyModifiedPropertiesWithoutUndo();
-                }
-                foreach (var key in CloudArtifacts.Keys()) settings.mappings.Add(new MappingSettings { key = key.guid, androidId = "fixture." + key.guid, iosId = "fixture." + key.guid });
-                var generated = CloudArtifacts.Generate(settings); settings.fingerprint = generated.fingerprint;
+
+            static void FreshEmptyRows() {
+                Assert.That(AchievementCloudSettings.Current, Is.Null, "Run the validator table with isolated settings.");
                 using var outputs = new GeneratedFiles(CloudArtifacts.SourcePath, CloudArtifacts.AssemblyPath);
-                Directory.CreateDirectory(Path.GetDirectoryName(CloudArtifacts.SourcePath)); File.WriteAllBytes(CloudArtifacts.SourcePath, generated.source); File.WriteAllBytes(CloudArtifacts.AssemblyPath, generated.assembly);
-                using var google = new GoogleSetupScope();
-                foreach (var type in new[] { DebugBuildType.Final, DebugBuildType.Tester, DebugBuildType.Marketing }) using (new RequestScope(type)) {
-                    Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.False, "complete/" + type);
-                    settings.fingerprint = "stale";
-                    Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "stale/" + type);
-                    settings.fingerprint = generated.fingerprint;
+                try {
+                    if (File.Exists(CloudArtifacts.SourcePath)) File.Delete(CloudArtifacts.SourcePath);
+                    if (File.Exists(CloudArtifacts.AssemblyPath)) File.Delete(CloudArtifacts.AssemblyPath);
+                    CloudSettingsProvider.CreateAsset();
+                    var settings = AchievementCloudSettings.Current;
+                    Assert.That(settings, Is.Not.Null);
+                    Assert.That(settings.mappings, Is.Empty);
+                    Assert.That(settings.appliedAuthoring, Is.EqualTo(CloudArtifacts.Authoring(settings)));
+                    var initial = settings.appliedAuthoring;
+                    foreach (var type in new[] { DebugBuildType.Final, DebugBuildType.Tester, DebugBuildType.Marketing }) using (new RequestScope(type)) {
+                        Assert.That(CloudArtifacts.NotSetUp(settings, BuildTarget.Android), Is.True);
+                        Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.EqualTo(type is DebugBuildType.Final), "fresh setup/" + type);
+                        var information = CloudArtifacts.Issues(BuildTarget.Android, settings, false);
+                        Assert.That(information.Any(issue => issue.Blocking), Is.False, "fresh settings information/" + type);
+                        Assert.That(information.Count(issue => issue.Message.Contains(": Not set up.")), Is.EqualTo(1));
+                        settings.mappings.Add(new MappingSettings { key = "unlinked" });
+                        Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "partial empty mapping/" + type);
+                        settings.mappings.Clear();
+                        settings.fingerprint = "previously-applied";
+                        Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "previous fingerprint/" + type);
+                        settings.fingerprint = null;
+                        settings.appliedAuthoring = "{\"mappings\":[{\"androidId\":\"previous\"}],\"gameCenterBanner\":false}";
+                        Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "previous authoring/" + type);
+                        settings.appliedAuthoring = initial;
+                        foreach (var path in new[] { CloudArtifacts.SourcePath, CloudArtifacts.AssemblyPath }) {
+                            Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllText(path, "stale");
+                            Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "stale output/" + path + "/" + type);
+                            Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, false).Any(issue => issue.Blocking), Is.True, "stale settings/" + path + "/" + type);
+                            File.Delete(path);
+                        }
+                    }
+                } finally { AssetDatabase.DeleteAsset(AchievementCloudSettings.AssetPath); }
+            }
+
+            static void CompleteRows() {
+                var core = AssetDatabase.LoadAssetAtPath<ScriptableObject>(CloudArtifacts.CorePath);
+                var created = core == null;
+                if (created) {
+                    var type = typeof(RiseOn.Achievement.AchievementSdk).Assembly.GetType("RiseOn.Achievement.AchievementSettings");
+                    core = ScriptableObject.CreateInstance(type); Directory.CreateDirectory(Path.GetDirectoryName(CloudArtifacts.CorePath)); AssetDatabase.CreateAsset(core, CloudArtifacts.CorePath);
                 }
-            } finally {
-                UnityEngine.Object.DestroyImmediate(settings);
-                if (created) AssetDatabase.DeleteAsset(CloudArtifacts.CorePath); else EditorJsonUtility.FromJsonOverwrite(previous, core);
+                var previous = EditorJsonUtility.ToJson(core);
+                var settings = ScriptableObject.CreateInstance<AchievementCloudSettings>();
+                try {
+                    if (CloudArtifacts.Keys().Length is 0) {
+                        using var serialized = new SerializedObject(core); var definitions = serialized.FindProperty("definitions"); definitions.arraySize = 1;
+                        var row = definitions.GetArrayElementAtIndex(0); row.FindPropertyRelative("guid").stringValue = Guid.NewGuid().ToString("N"); row.FindPropertyRelative("symbol").stringValue = "Fixture";
+                        row.FindPropertyRelative("target").longValue = 1; row.FindPropertyRelative("schema").intValue = 1; serialized.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    foreach (var key in CloudArtifacts.Keys()) settings.mappings.Add(new MappingSettings { key = key.guid, androidId = "fixture." + key.guid, iosId = "fixture." + key.guid });
+                    var generated = CloudArtifacts.Generate(settings); settings.fingerprint = generated.fingerprint;
+                    using var outputs = new GeneratedFiles(CloudArtifacts.SourcePath, CloudArtifacts.AssemblyPath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(CloudArtifacts.SourcePath)); File.WriteAllBytes(CloudArtifacts.SourcePath, generated.source); File.WriteAllBytes(CloudArtifacts.AssemblyPath, generated.assembly);
+                    using var google = new GoogleSetupScope();
+                    foreach (var type in new[] { DebugBuildType.Final, DebugBuildType.Tester, DebugBuildType.Marketing }) using (new RequestScope(type)) {
+                        Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.False, "complete/" + type);
+                        settings.fingerprint = "stale";
+                        Assert.That(CloudArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "stale/" + type);
+                        settings.fingerprint = generated.fingerprint;
+                    }
+                } finally {
+                    UnityEngine.Object.DestroyImmediate(settings);
+                    if (created) AssetDatabase.DeleteAsset(CloudArtifacts.CorePath); else EditorJsonUtility.FromJsonOverwrite(previous, core);
+                }
             }
         }
+
         private sealed class GoogleSetupScope : IDisposable {
             private readonly Type type = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType("GooglePlayGames.PlayGamesSettings")).First(value => value != null);
             private readonly FieldInfo field;

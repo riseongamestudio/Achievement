@@ -33,9 +33,12 @@ namespace RiseOn.Achievement.Cloud.Editor {
             Install(); AssemblyReloadEvents.beforeAssemblyReload += Stop;
             EditorApplication.playModeStateChanged += value => { if (value is PlayModeStateChange.ExitingPlayMode) Stop(); if (value is PlayModeStateChange.EnteredPlayMode) Install(); };
             Undo.undoRedoPerformed += () => { if (EditorUtility.IsDirty(CloudSimulationSettings.instance)) CloudSimulationSettings.instance.Store(); };
+
+            static void Install() { AchievementCloudSdk.editorPlatform = () => new CloudSimulation(); }
+
+            static void Stop() { AchievementCloudSdk.Shutdown(); foreach (var instance in instances.ToArray()) instance.Dispose(); }
         }
-        private static void Install() { AchievementCloudSdk.editorPlatform = () => new CloudSimulation(); }
-        private static void Stop() { AchievementCloudSdk.Shutdown(); foreach (var instance in instances.ToArray()) instance.Dispose(); }
+
         internal CloudSimulation() { instances.Add(this); }
         public Task<CloudResult> Report(CloudMapping mapping, long steps, bool banner) {
             var fixture = CloudSimulationSettings.instance; var platform = AuthSdk.State.Platform; var owner = CloudIdentity.Read().owner;
