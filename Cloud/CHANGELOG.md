@@ -4,6 +4,8 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- Creating empty Cloud settings keeps Tester/Marketing builds available. Previously applied authoring, partial mappings, and stale generated bindings remain blocking.
+
 ## [3.1.0] - 2026-12-12
 
 - Tester/Marketing can build before platform achievement mappings exist; Final stays strict. Partial/stale bindings still block. Unconfigured runtime Boot keeps local achievements available and retains their progress for later sync, without constructing a native cloud adapter.

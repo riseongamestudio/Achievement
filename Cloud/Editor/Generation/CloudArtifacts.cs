@@ -97,7 +97,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
                 var message = $"Achievement.Cloud ({target}): Not set up. This build has no platform achievement sync or native achievement UI; local progress is retained for later sync. Create cloud mappings after applying the core Achievement catalog.";
                 Action setup = settings == null ? CloudSettingsProvider.CreateAsset : CloudSettingsProvider.Open;
                 issues.Add(building ? new(target, !AuthBuild.AllowsNotSetUp, message, "Set up mappings", setup) : SettingsIssue.Info(message, "Set up mappings", setup));
-                if ((settings == null || string.IsNullOrEmpty(settings.fingerprint) && string.IsNullOrEmpty(settings.appliedAuthoring)) && !File.Exists(SourcePath) && !File.Exists(AssemblyPath)) return issues;
+                if ((settings == null || settings.mappings.Count is 0 && string.IsNullOrEmpty(settings.fingerprint) && (string.IsNullOrEmpty(settings.appliedAuthoring) || !HasPending(settings))) && !File.Exists(SourcePath) && !File.Exists(AssemblyPath)) return issues;
             } else if (target is BuildTarget.Android && AuthBuild.IsGooglePlayGamesNotSetUp) issues.Add(new(target, true, "Achievement mappings exist but Google Play Games is not set up. Complete Google setup before building.", "Open Auth setup", () => SettingsService.OpenProjectSettings("Project/RiseOn/Auth")));
             if (settings == null) { issues.Add(new(target, true, "Cloud bindings are missing or stale. Review mapping changes, then Apply.", "Create settings", CloudSettingsProvider.CreateAsset)); return issues; }
             Exception failure = null; (byte[] source, byte[] assembly, string fingerprint) generated = default;
@@ -116,7 +116,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             }
             foreach (var group in settings.mappings.Select(row => Constant(row).value).Where(value => !string.IsNullOrWhiteSpace(value)).GroupBy(value => value, StringComparer.Ordinal).Where(group => group.Count() > 1)) issues.Add(new(BuildTarget.Android, true, "Android mappings share a platform ID: " + group.Key, "Edit mappings", CloudSettingsProvider.Open));
             foreach (var group in settings.mappings.Where(row => !string.IsNullOrWhiteSpace(row.iosId)).GroupBy(row => row.iosId, StringComparer.Ordinal).Where(group => group.Count() > 1)) issues.Add(new(BuildTarget.iOS, true, "iOS mappings share a platform ID: " + group.Key, "Edit mappings", CloudSettingsProvider.Open));
-            return issues.Where(issue => issue.Target == BuildTarget.NoTarget || issue.Target == target).ToList();
+            return issues.Where(issue => issue.Target is BuildTarget.NoTarget || issue.Target == target).ToList();
             static bool Matches(string path, byte[] expected) { return File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(expected); }
         }
         internal static void Apply(AchievementCloudSettings settings) {

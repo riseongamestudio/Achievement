@@ -36,7 +36,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
             else if (!flush.Result.IsSuccess) error ??= new InvalidOperationException(flush.Result.ToString());
             SessionState.SetBool("AchievementCloud.IsolatedSimulation", false);
             yield return new ExitPlayMode();
-            var editor = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "RiseOn.Auth.Editor");
+            var editor = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name is "RiseOn.Auth.Editor");
             editor.GetType("RiseOn.Auth.Editor.AuthSimulation").GetMethod("Install", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
             if (error != null) throw error;
             static async Task Check() {
