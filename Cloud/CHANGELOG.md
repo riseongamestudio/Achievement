@@ -4,6 +4,10 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-12
+
+- Version 3.1.0 was not published to the registry; this release includes its planned Tester/Marketing and local-only behavior.
+
 - Creating empty Cloud settings keeps Tester/Marketing builds available. Previously applied authoring, partial mappings, and stale generated bindings remain blocking.
 
 ## [3.1.0] - 2026-12-12
