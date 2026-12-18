@@ -20,7 +20,7 @@ Dev installs dependencies according to the table; UPM resolve version in package
 | Package or tool | Minimum version | How to have | Dev used for |
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Run Editor and Player |
-| Odin Inspector | Unity 6000.3 Support Version | Asset Store, manual | Open Settings and enable gate assembly `ODIN_INSPECTOR_4` |
+| Odin Inspector | Unity 6000.3 Support Version | Asset Store, manual | Open Settings and enable gate assembly `ODIN_INSPECTOR_4_1_4_1` |
 |  `com.riseon.data` | 3.0.0 | UPM, RiseOn registry | Save snapshots, backups, imports and local metadata |
 |  `com.riseon.bootstrap` | 4.0.0 | UPM, RiseOn registry | Register the initialization step and boot results |
 |   `com.riseon.debug` , options | >=3.0.0 <4.0.0 | UPM, installed separately | Command/panel in Editor or DEBUG_TOOLS; not needed for main API |
