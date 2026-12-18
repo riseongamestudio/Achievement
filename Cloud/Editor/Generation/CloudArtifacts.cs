@@ -77,7 +77,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             using var sha = SHA256.Create(); var fingerprint = Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(canonical.ToString())));
             code.AppendLine($"            }}, \"{fingerprint}\", {settings.gameCenterBanner.ToString().ToLowerInvariant()});\n        }}\n    }}\n}}");
             var source = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes(code.ToString().TrimEnd().Replace("\r\n", "\n").Replace("\n", "\r\n"))).ToArray();
-            var assembly = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new { name = "RiseOn.Achievement.Cloud.Generated", references = references.OrderBy(value => value, StringComparer.Ordinal).ToArray(), defineConstraints = new[] { "ODIN_INSPECTOR_4" } }));
+            var assembly = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new { name = "RiseOn.Achievement.Cloud.Generated", references = references.OrderBy(value => value, StringComparer.Ordinal).ToArray(), defineConstraints = new[] { "ODIN_INSPECTOR_4_1" } }));
             return (source, assembly, fingerprint);
         }
         internal static bool NotSetUp(AchievementCloudSettings settings, BuildTarget target) {
