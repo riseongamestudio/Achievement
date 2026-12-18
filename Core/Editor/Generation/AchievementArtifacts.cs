@@ -12,7 +12,7 @@ namespace RiseOn.Achievement.Editor {
     internal static class AchievementArtifacts {
         internal const string SourcePath = AchievementSettings.GeneratedDirectory + "/AchievementKeys.g.cs";
         internal const string AssemblyPath = AchievementSettings.GeneratedDirectory + "/RiseOn.Achievement.Generated.asmdef";
-        private static readonly byte[] assemblyBytes = Encoding.UTF8.GetBytes("{\"name\":\"RiseOn.Achievement.Generated\",\"references\":[\"RiseOn.Achievement\",\"RiseOn.Data\"],\"defineConstraints\":[\"ODIN_INSPECTOR_4\"]}");
+        private static readonly byte[] assemblyBytes = Encoding.UTF8.GetBytes("{\"name\":\"RiseOn.Achievement.Generated\",\"references\":[\"RiseOn.Achievement\",\"RiseOn.Data\"],\"defineConstraints\":[\"ODIN_INSPECTOR_4_1\"]}");
         internal static string Authoring(AchievementSettings settings) {
             var serialized = Newtonsoft.Json.Linq.JObject.Parse(UnityEngine.JsonUtility.ToJson(settings));
             var authoring = new Newtonsoft.Json.Linq.JObject();

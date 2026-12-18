@@ -7,12 +7,10 @@
     "RiseOn.Debug.Tools"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR_4",
-    "ODIN_INSPECTOR_4",
-    "ODIN_INSPECTOR_4"
-    "ACHIEVEMENT_CLOUD_SUPPORT_DEBUG",
-    "UNITY_EDITOR || DEBUG_TOOLS"
-  ],
+  "ODIN_INSPECTOR_4_1",
+  "ACHIEVEMENT_CLOUD_SUPPORT_DEBUG",
+  "UNITY_EDITOR || DEBUG_TOOLS"
+],
   "versionDefines": [
     {
       "name": "com.riseon.debug",
