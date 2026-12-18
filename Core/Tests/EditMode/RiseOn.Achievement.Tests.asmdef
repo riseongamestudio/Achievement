@@ -5,15 +5,15 @@
     "RiseOn.Achievement",
     "RiseOn.Achievement.Editor",
     "RiseOn.Data",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Utils.Editor",
-    "RiseOn.Utils.TestSupport"
+    "RiseOn.Bootstrap",
+    "RiseOn.Core.Editor",
+    "RiseOn.Core.TestSupport"
   ],
   "includePlatforms": [
     "Editor"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR"
+    "ODIN_INSPECTOR_4"
   ],
   "autoReferenced": false,
   "optionalUnityReferences": [

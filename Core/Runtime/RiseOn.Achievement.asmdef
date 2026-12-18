@@ -3,12 +3,12 @@
   "rootNamespace": "RiseOn.Achievement",
   "references": [
     "RiseOn.Data",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Utils"
+    "RiseOn.Bootstrap",
+    "RiseOn.Core"
   ],
   "includePlatforms": [],
   "defineConstraints": [
-    "ODIN_INSPECTOR"
+    "ODIN_INSPECTOR_4"
   ],
   "autoReferenced": true
 }

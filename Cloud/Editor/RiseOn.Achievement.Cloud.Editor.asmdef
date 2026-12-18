@@ -6,15 +6,15 @@
     "RiseOn.Achievement",
     "RiseOn.Auth",
     "RiseOn.Data",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Utils.Editor",
+    "RiseOn.Bootstrap",
+    "RiseOn.Core.Editor",
     "LitMotion",
     "LitMotion.Editor",
-    "RiseOn.Utils",
+    "RiseOn.Core",
     "RiseOn.Auth.Editor"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR"
+    "ODIN_INSPECTOR_4"
   ],
   "includePlatforms": [
     "Editor"
