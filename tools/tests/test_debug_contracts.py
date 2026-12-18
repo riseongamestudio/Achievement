@@ -18,7 +18,7 @@ def check_optional_module(assembly, owner, support, references):
         "name": owner + ".Debug",
         "references": set(references),
         "defineConstraints": {
-            "ODIN_INSPECTOR_4_1_4_1", support, "UNITY_EDITOR || DEBUG_TOOLS"
+            "ODIN_INSPECTOR_4_1", support, "UNITY_EDITOR || DEBUG_TOOLS"
         },
     }
     if assembly.get("name") != expected["name"]:

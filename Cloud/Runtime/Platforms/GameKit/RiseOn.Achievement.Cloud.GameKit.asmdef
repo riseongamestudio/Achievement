@@ -8,9 +8,9 @@
     "Apple.Core"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR_4_1_4_1",
-    "ODIN_INSPECTOR_4_1_4_1",
-    "ODIN_INSPECTOR_4_1_4_1"
+    "ODIN_INSPECTOR_4_1",
+    "ODIN_INSPECTOR_4_1",
+    "ODIN_INSPECTOR_4_1"
     "ACHIEVEMENT_CLOUD_SUPPORT_GAMEKIT",
     "ACHIEVEMENT_CLOUD_SUPPORT_APPLE_CORE"
   ],
