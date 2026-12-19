@@ -23,7 +23,7 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.achievement.cloud":"4.0.0"}}
+{"dependencies":{"com.riseon.achievement.cloud":"4.0.1"}}
 ```
 <!-- /riseon:self-install -->
 

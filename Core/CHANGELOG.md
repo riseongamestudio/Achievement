@@ -4,6 +4,11 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-19
+
+- Corrected the Odin 4.1 release tooling pin and retained the Bootstrap 6/Core 8 dependency migration.
+
+
 ## [3.0.0] - 2026-12-19
 
 - Migrated the package to RiseOn Data 5, Bootstrap 6, Core 8, and Serialization 5. This is a major release with no legacy dependency aliases.
