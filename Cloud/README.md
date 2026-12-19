@@ -14,7 +14,7 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 
 ## Requirements
 
-- Unity 6000.3.
+- Unity 6000.7.0f1.
 - Licensed [Odin Inspector](https://odininspector.com).
 - Achievement 3.0.2, Auth 5.0.5, Bootstrap 6.0.11, Core 8.0.19, Play Games 2.3.0, LitMotion 2.0.2, and Newtonsoft JSON 3.2.2.
 - Apple GameKit and Core packages are required only for iOS builds.
@@ -23,7 +23,7 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.achievement.cloud":"4.0.2"}}
+{"dependencies":{"com.riseon.achievement.cloud":"4.0.3"}}
 ```
 <!-- /riseon:self-install -->
 

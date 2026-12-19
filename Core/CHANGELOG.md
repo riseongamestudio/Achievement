@@ -4,6 +4,10 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-19
+
+- Reissued for Unity 6000.7.0f1 with the reviewed UPM tooling pin.
+
 ## [3.0.2] - 2026-12-19
 
 - Reissued the Odin 4.1 migration with the corrected release tooling pin.

@@ -19,12 +19,12 @@ Dev installs dependencies according to the table; UPM resolve version in package
 
 | Package or tool | Minimum version | How to have | Dev used for |
 |---|---|---|---|
-| Unity | 6000.3 | Unity Hub | Run Editor and Player |
+| Unity | 6000.7.0f1 | Unity Hub | Run Editor and Player |
 | Odin Inspector | Unity 6000.3 Support Version | Asset Store, manual | Open Settings and enable gate assembly `ODIN_INSPECTOR_4_1` |
 |  `com.riseon.data` | 5.0.11 | UPM, RiseOn registry | Save snapshots, backups, imports and local metadata |
 |  `com.riseon.bootstrap` | 6.0.11 | UPM, RiseOn registry | Register the initialization step and boot results |
 |   `com.riseon.debug` , options | >=5.0.8 <6.0.0 | UPM, installed separately | Command/panel in Editor or DEBUG_TOOLS; not needed for main API |
-| `com.riseon.core` | 8.0.19 | UPM, registry RiseOn | Dùng Settings controls và DeferredSave |
+| `com.riseon.core` | 8.0.19 | UPM, registry RiseOn | Use settings controls and DeferredSave |
 |  `com.riseon.serialization` | 5.0.13 | UPM, RiseOn registry | Select type and configuration to be serialized |
 |  `com.unity.nuget.newtonsoft-json` | 3.2.2 | UPM, Unity Registry | Read and write JSON snapshots |
 
@@ -48,7 +48,7 @@ The integrator installs from the registry using configuration:
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.achievement": "3.0.2" }
+  "dependencies": { "com.riseon.achievement": "3.0.3" }
 }
 ``` 
  <!-- /riseon:self-install --> 
