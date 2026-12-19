@@ -4,6 +4,11 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-19
+
+- Migrated to Achievement 3, Auth 5, Bootstrap 6, and Core 8. Legacy Bootstrapper, Serializables, and Utils dependencies were removed.
+- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1`.
+
 ## [3.1.1] - 2026-12-12
 
 - Version 3.1.0 was not published to the registry; this release includes its planned Tester/Marketing and local-only behavior.

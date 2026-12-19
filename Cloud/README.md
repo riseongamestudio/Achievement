@@ -16,14 +16,14 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 
 - Unity 6000.3.
 - Licensed [Odin Inspector](https://odininspector.com).
-- Achievement 2.0.0, Auth 3.0.0, Bootstrapper 4.0.2, Utils 6.1.3, Play Games 2.3.0, LitMotion 2.0.2, and Newtonsoft JSON 3.2.2.
+- Achievement 3.0.0, Auth 5.0.5, Bootstrap 6.0.11, Core 8.0.19, Play Games 2.3.0, LitMotion 2.0.2, and Newtonsoft JSON 3.2.2.
 - Apple GameKit and Core packages are required only for iOS builds.
 
 ## Installation
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.achievement.cloud":"3.1.1"}}
+{"dependencies":{"com.riseon.achievement.cloud":"4.0.0"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -32,7 +32,7 @@ Local: `"com.riseon.achievement.cloud": "file:D:/path/to/Achievement/Cloud"`.
 
 ## Overview
 
-Cloud keeps achievement identity in the local Achievement catalog, tracks owner and high-water acknowledgements, and retries absolute progress after interruption. It does not create a second catalog or wait for network readiness before Bootstrapper completes.
+Cloud keeps achievement identity in the local Achievement catalog, tracks owner and high-water acknowledgements, and retries absolute progress after interruption. It does not create a second catalog or wait for network readiness before Bootstrap completes.
 
 ## Quick start
 

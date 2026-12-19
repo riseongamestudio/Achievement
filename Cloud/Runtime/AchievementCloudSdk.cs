@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using RiseOn.Auth;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using UnityEngine;
 namespace RiseOn.Achievement.Cloud {
     public static partial class AchievementCloudSdk {
@@ -44,7 +44,7 @@ namespace RiseOn.Achievement.Cloud {
                 local = AchievementSdk.ObserveChanges(_ => session?.Trigger());
                 auth = AuthSdk.ObserveState(_ => session?.Trigger());
                 Application.focusChanged += Focus; Application.quitting += Shutdown;
-                _ = AwaitBoot(session, BootSdk.Completed);
+                _ = AwaitBoot(session, BootstrapSdk.Completed);
                 return new(CloudCode.Success, "Boot", AuthSdk.State.Platform);
             } catch (Exception error) { Shutdown(); return new(CloudCode.InvalidMapping, "Boot", detail: error.Message, error: error); }
             static ICloudPlatform CreatePlatform() {

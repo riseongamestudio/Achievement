@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 using System.Threading.Tasks;
@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using UnityEditor;
 using System.Reflection;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 namespace RiseOn.Achievement.Cloud.Tests {
     public sealed class CloudSimulationTests {
         [TestCase(BuildTarget.StandaloneWindows64)] [TestCase(BuildTarget.WebGL)]
@@ -20,7 +20,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
             Assert.That(CloudArtifacts.Issues(target).Any(value => value.Blocking), Is.False);
         }
         [InitializeOnLoadMethod] private static void ConfigureTestBoot() {
-            if (SessionState.GetBool("AchievementCloud.IsolatedSimulation", false)) typeof(BootSdk).GetField("testMarker", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, (Func<bool>)(() => true));
+            if (SessionState.GetBool("AchievementCloud.IsolatedSimulation", false)) typeof(BootstrapSdk).GetField("testMarker", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, (Func<bool>)(() => true));
         }
         [UnityTest] public IEnumerator AuthAndLocalFixtureDriveSimulation() {
             SessionState.SetBool("AchievementCloud.IsolatedSimulation", true);

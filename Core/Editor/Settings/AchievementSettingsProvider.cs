@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
@@ -54,7 +54,7 @@ namespace RiseOn.Achievement.Editor {
                 if (!recursive) return;
                 foreach (var row in settings.definitions) SessionState.SetBool("Achievement.Definition." + row.guid, expanded);
                 foreach (var property in tree.GetPropertyAtPath(nameof(AchievementSettings.definitions)).Children) Section.SetExpandedRecursively(property, expanded);
-            })) {
+            }, showArrow: settings.definitions.Count > 0)) {
                 if (section.Button(0, SdfIconType.Plus, "Add achievement")) { Undo.RecordObject(settings, "Add achievement"); var suffix = 1; while (settings.definitions.Any(row => row.symbol == "Achievement" + suffix)) suffix++; settings.definitions.Add(new AchievementDefinition { symbol = "Achievement" + suffix }); Changed(settings); }
                 if (section.Open) {
                     if (settings.definitions.Count is 0) EditorGUILayout.HelpBox("An empty catalog is valid. Add a definition when your game needs one.", MessageType.Info);
@@ -90,7 +90,7 @@ namespace RiseOn.Achievement.Editor {
                 }
             }
             using (var section = Section.Foldout("Achievement.Boot", "Boot", "Add AchievementSdk.Boot to the boot plan. It requires DataSdk.Boot.")) {
-                if (section.Open) { if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
+                if (section.Open) { if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
             }
             using (var section = Section.Foldout("Achievement.Simulation", "Simulation", "Uses the local Data Editor fixture. No Auth session or native service is required.")) {
                 if (section.Open) { if (GUILayout.Button("Open simulation")) AchievementSimulation.Open(); if (GUILayout.Button("Open Data")) SettingsService.OpenProjectSettings("Project/RiseOn/Data"); }
