@@ -108,3 +108,5 @@ Release documentation records the current behavior and migration facts for this 
 
 - Release documentation records the current behavior and migration facts for this version.
 - Release documentation records the current behavior and migration facts for this version.
+
+<!-- Registry closure rechecked after Core 3.0.3 served. -->
