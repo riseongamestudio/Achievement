@@ -48,7 +48,7 @@ The integrator installs from the registry using configuration:
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.achievement": "3.0.1" }
+  "dependencies": { "com.riseon.achievement": "3.0.2" }
 }
 ``` 
  <!-- /riseon:self-install --> 
