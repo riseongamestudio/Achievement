@@ -10,7 +10,7 @@
   "dependencies": {
     "com.riseon.data": "3.0.0",
     "com.riseon.bootstrapper": "4.0.0",
-    "com.riseon.utils": "6.0.0",
+    "com.riseon.core": "8.0.13",
     "com.riseon.serializables": "3.0.1",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
   },

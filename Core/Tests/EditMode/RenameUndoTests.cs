@@ -1,10 +1,10 @@
-﻿#pragma warning disable RODA001 // Editor source artifacts, not player saves.
+#pragma warning disable RODA001 // Editor source artifacts, not player saves.
 using System;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using RiseOn.Utils.TestSupport;
+using RiseOn.Core.TestSupport;
 using RiseOn.Achievement.Editor;
 using UnityEditor;
 using UnityEngine;
