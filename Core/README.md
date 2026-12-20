@@ -24,7 +24,7 @@ Dev installs dependencies according to the table; UPM resolve version in package
 |  `com.riseon.data` | 5.0.11 | UPM, RiseOn registry | Save snapshots, backups, imports and local metadata |
 |  `com.riseon.bootstrap` | 6.0.11 | UPM, RiseOn registry | Register the initialization step and boot results |
 |   `com.riseon.debug` , options | >=5.0.0 <6.0.0 | UPM, installed separately | Command/panel in Editor or DEBUG_TOOLS; not needed for main API |
-| `com.riseon.core` | 8.0.19 | UPM, registry RiseOn | Use settings controls and DeferredSave |
+| `com.riseon.core` | 8.0.21 | UPM, registry RiseOn | Use settings controls and DeferredSave |
 |  `com.riseon.serialization` | 5.0.13 | UPM, RiseOn registry | Select type and configuration to be serialized |
 |  `com.unity.nuget.newtonsoft-json` | 3.2.2 | UPM, Unity Registry | Read and write JSON snapshots |
 
@@ -48,7 +48,7 @@ The integrator installs from the registry using configuration:
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.achievement": "3.0.4" }
+  "dependencies": { "com.riseon.achievement": "3.0.5" }
 }
 ``` 
  <!-- /riseon:self-install --> 
@@ -133,3 +133,16 @@ Maintainers use the shared `Core.CodeRename` to merge symbol-bound edits from Ed
 Developers view **Debug commands** on the package's own settings page. Missing Debug has **Install**; wrong major with warning and **Install supported Debug** at the top of the page. Separate module supports `[5.0.0,6.0.0)`, no separate assets or settings page; execute command only when called.
 
 The maintainer runs `tools/test-debug-module.py` at the root repo with Unity/Odin/HiddenDesk, `--package Core --debug with` and `--package Core --debug without` to check for real Debug presence/absence. Add `--no-odin` in the new project to check the Requirements; Script checks Editor, Android/iOS and EditMode/PlayMode.
+
+## Headless authoring
+
+Core 8.0.21 exposes typed project-local authoring actions with empty `{}` input:
+
+- `achievement.settings.create` creates official settings when absent; existing settings are retained.
+- `achievement.catalog.validate` validates the current authored draft and output ownership without writing.
+- `achievement.catalog.preview` reviews settings, generated source/assembly and Unity metadata writes.
+- `achievement.catalog.apply` invokes the official writer for the reviewed draft; current output returns `noOp`.
+
+Writes require an unmodified preview, current revision and Core mutation scope outside Play mode. Settings must be unique persistent project-owned Resources assets. Modified generated source/assemblies, unknown or duplicate snapshot fields, foreign source/assembly files in the generated directory, and occupied `.staged` paths fail closed. Readback verifies every reviewed output. Temporary `.staged` files are confined beside the reviewed generated files and removed by the writer. Creating settings saves that asset only; unrelated dirty assets are retained. No action reads player saves, signs in, starts runtime SDKs, contacts native/cloud services, sends progress or edits caller scripts, Bootstrap, Data preservation, simulation or console configuration.
+
+Core headless apply permits additions and visibility changes. Applied GUID/key removal or rename requires the editor refactor workflow; Data slot, target and schema changes require an explicit Data migration and are refused here. Apply Data preservation separately after generated code compiles.

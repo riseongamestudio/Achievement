@@ -23,8 +23,9 @@ namespace RiseOn.Achievement.Editor {
         [MenuItem("RiseOn/Achievement/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"); }
         internal static void CreateAsset() {
             if (AchievementSettings.Current != null) return;
-            Directory.CreateDirectory(Path.GetDirectoryName(AchievementSettings.AssetPath));
-            var settings = ScriptableObject.CreateInstance<AchievementSettings>(); settings.appliedAuthoring = AchievementArtifacts.Authoring(settings); AssetDatabase.CreateAsset(settings, AchievementSettings.AssetPath); AssetDatabase.SaveAssets();
+            LocalAuthoringFiles.RequirePath(AchievementSettings.AssetPath, true);
+            Directory.CreateDirectory(Path.GetDirectoryName(AchievementSettings.AssetPath)); AssetDatabase.Refresh(); LocalAuthoringFiles.RequirePath(AchievementSettings.AssetPath, true);
+            var settings = ScriptableObject.CreateInstance<AchievementSettings>(); settings.appliedAuthoring = AchievementArtifacts.Authoring(settings); AssetDatabase.CreateAsset(settings, AchievementSettings.AssetPath); EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings);
         }
         public override void OnDeactivate() {
             AssemblyReloadEvents.beforeAssemblyReload -= Reloading;
