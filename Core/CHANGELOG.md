@@ -4,6 +4,16 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [3.0.5] - 2026-12-20
+
+### Added
+
+- Add typed headless settings/create/catalog validate/preview/apply actions with Core mutation guards, stale-plan checks, owned output and staging protection, no-op detection and verified readback. Pin Core 8.0.21.
+
+### Fixed
+
+- Scope settings creation to SaveAssetIfDirty instead of saving unrelated dirty project assets.
+
 ## [3.0.4] - 2026-12-20
 
 - Enabled the optional runtime Debug bridge for Debug 5.x (`[5.0.0,6.0.0)`) and aligned Settings, tests and verification profiles. Debug 3.x/4.x are unsupported.
