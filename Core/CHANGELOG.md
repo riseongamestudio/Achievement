@@ -4,6 +4,11 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [3.0.4] - 2026-12-20
+
+- Enabled the optional runtime Debug bridge for Debug 5.x (`[5.0.0,6.0.0)`) and aligned Settings, tests and verification profiles. Debug 3.x/4.x are unsupported.
+
+
 ## [3.0.3] - 2026-12-19
 
 - Reissued for Unity 6000.7.0f1 with the reviewed UPM tooling pin.

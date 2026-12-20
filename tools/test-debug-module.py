@@ -87,13 +87,13 @@ def main():
         copy_source(source, destination)
         dependencies[name] = 'file:' + destination.as_posix()
     if args.debug != 'without' and 'com.riseon.debug' not in dependencies:
-        dependencies['com.riseon.debug'] = '3.0.1'
+        dependencies['com.riseon.debug'] = '5.0.8'
     if args.debug == 'unsupported':
         source = sources.get('com.riseon.debug')
         if source is None:
             raise ValueError('The unsupported metadata fixture requires --local-root with Debug source')
         fixture = project / 'LocalPackages/com.riseon.debug/package.json'
-        data = json.loads(fixture.read_text('utf-8-sig')); data['version'] = '4.0.0'
+        data = json.loads(fixture.read_text('utf-8-sig')); data['version'] = '6.0.0'
         fixture.write_text(json.dumps(data, indent=2), encoding='utf8')
     if args.auth_without_debug_fixture:
         auth = project / 'LocalPackages/com.riseon.auth'
