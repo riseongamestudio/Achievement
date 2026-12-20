@@ -11,7 +11,8 @@
     "RiseOn.Core.Editor",
     "RiseOn.Debug",
     "RiseOn.Debug.Editor",
-    "RiseOn.Auth.Editor"
+    "RiseOn.Auth.Editor",
+    "RiseOn.Core.TestSupport"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR_4_1"
