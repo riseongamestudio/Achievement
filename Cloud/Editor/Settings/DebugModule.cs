@@ -9,22 +9,22 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 namespace RiseOn.Achievement.Cloud.Editor {
     internal static class DebugModule {
         private const string Package = "com.riseon.debug";
-        private const string Version = "3.0.1";
+        private const string Version = "5.0.8";
         private static readonly PackAdapter debug = new("Debug", Package, "../Debug");
         private static readonly PackAdapters adapters = new(typeof(AchievementCloudSettings), debug);
         internal static bool Supports(string version) {
-            var match = Regex.Match(version ?? "", @"^(3)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$");
+            var match = Regex.Match(version ?? "", @"^(5)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$");
             return match.Success && !(match.Groups[2].Value is "0" && match.Groups[3].Value is "0" && match.Groups[4].Success);
         }
         internal static void DrawIssues() {
             var info = PackageInfo.FindForPackageName(Package);
             if (info == null || Supports(info.version)) return;
-            EditorGUILayout.HelpBox("Achievement.Cloud debug commands require com.riseon.debug >=3.0.0 <4.0.0; installed " + info.version + ".", MessageType.Warning);
+            EditorGUILayout.HelpBox("Achievement.Cloud debug commands require com.riseon.debug >=5.0.0 <6.0.0; installed " + info.version + ".", MessageType.Warning);
             if (GUILayout.Button("Install supported Debug")) Install();
         }
         internal static void Draw() {
             adapters.Load();
-            using var section = Section.Foldout("Achievement.Cloud.Debug", "Debug commands", "Optional development commands; requires Debug major 3.", open: true);
+            using var section = Section.Foldout("Achievement.Cloud.Debug", "Debug commands", "Optional development commands; requires Debug major 5.", open: true);
             if (!section.Open) return;
             var info = PackageInfo.FindForPackageName(Package);
             if (info != null) {
@@ -32,7 +32,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
                 if (GUILayout.Button("Open Debug settings")) SettingsService.OpenProjectSettings("Project/RiseOn/Debug");
                 return;
             }
-            EditorGUILayout.HelpBox("Requires com.riseon.debug >=3.0.0 <4.0.0. Commands stay inactive until called. The module has no separate settings.", MessageType.Info);
+            EditorGUILayout.HelpBox("Requires com.riseon.debug >=5.0.0 <6.0.0. Commands stay inactive until called. The module has no separate settings.", MessageType.Info);
             var row = adapters.Missing(debug);
             bool local = PackageInfo.FindForAssembly(typeof(AchievementCloudSettings).Assembly)?.source is UnityEditor.PackageManager.PackageSource.Local;
             var versions = row.Versions?.Where(value => Supports(value)).ToArray();

@@ -4,6 +4,12 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [4.0.5] - 2026-12-20
+
+- Enabled the optional runtime Debug bridge for Debug 5.x (`[5.0.0,6.0.0)`) and aligned Settings, tests and verification profiles. Debug 3.x/4.x are unsupported.
+- Require Achievement 3.0.4 so Core and Cloud use the same Debug compatibility contract.
+
+
 ## [4.0.4] - 2026-12-20
 
 - Fixed the simulation outcome picker to use Core's ChoiceFieldUtility in Unity 6.7.

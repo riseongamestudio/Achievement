@@ -16,14 +16,14 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 
 - Unity 6000.7.0f1.
 - Licensed [Odin Inspector](https://odininspector.com).
-- Achievement 3.0.2, Auth 5.0.5, Bootstrap 6.0.11, Core 8.0.19, Play Games 2.3.0, LitMotion 2.0.2, and Newtonsoft JSON 3.2.2.
+- Achievement 3.0.4, Auth 5.0.5, Bootstrap 6.0.11, Core 8.0.19, Play Games 2.3.0, LitMotion 2.0.2, and Newtonsoft JSON 3.2.2.
 - Apple GameKit and Core packages are required only for iOS builds.
 
 ## Installation
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.achievement.cloud":"4.0.4"}}
+{"dependencies":{"com.riseon.achievement.cloud":"4.0.5"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -53,3 +53,7 @@ MIT. See [LICENSE.md](LICENSE.md).
 ## Before Google Play Games is set up
 
 See [Auth setup states](https://github.com/riseongamestudio/Auth/blob/v3.1.0/README.md#before-google-play-games-is-set-up). Keep the default manifest the Google plugin creates. With no platform IDs or constant links, Tester and Marketing builds warn once and keep achievements local. Final and ordinary Unity builds remain strict. Started, partial, stale, or invalid mappings block every request. iOS uses the same identifier states while Apple SDK and entitlement checks remain mandatory. Local achievement progress is retained for later synchronization; cloud Boot completes as Degraded when platform sync is absent.
+
+## Optional Debug commands
+
+Install `com.riseon.debug` in `[5.0.0,6.0.0)` to enable the Achievement.Cloud panel in Editor or `DEBUG_TOOLS` builds. Debug 3.x/4.x and 6.x are unsupported. Final builds exclude the optional bridge.

@@ -21,13 +21,13 @@ Use Unity 6000.7.0f1 or a later 6000.7 patch. Install Odin Inspector separately 
 Install Core for local achievement state:
 
 ```json
-{"com.riseon.achievement":"3.0.3"}
+{"com.riseon.achievement":"3.0.4"}
 ```
 
 Install Cloud when Play Games or Game Center synchronization is needed:
 
 ```json
-{"com.riseon.achievement.cloud":"4.0.4"}
+{"com.riseon.achievement.cloud":"4.0.5"}
 ```
 
 See [Core](Core/README.md) and [Cloud](Cloud/README.md) for dependency and platform setup.

@@ -30,7 +30,7 @@ def check_optional_module(assembly, owner, support, references):
             raise ValueError("Wrong optional module " + field)
     if assembly.get("versionDefines") != [{
         "name": "com.riseon.debug",
-        "expression": "[3.0.0,4.0.0)",
+        "expression": "[5.0.0,6.0.0)",
         "define": support,
     }]:
         raise ValueError("Wrong supported Debug version gate")
@@ -75,9 +75,15 @@ class DebugContractTests(unittest.TestCase):
                 changed = copy.deepcopy(original)
                 changed[field] = value
                 mutations.append((field, changed))
+            for expression in ("[3.0.0,4.0.0)", "[4.0.0,5.0.0)",
+                               "[5.0.0,7.0.0)", "(5.0.0,6.0.0)",
+                               "[5.0.0,6.0.0]"):
+                changed = copy.deepcopy(original)
+                changed["versionDefines"][0]["expression"] = expression
+                mutations.append(("range " + expression, changed))
             for field, value in (
                 ("name", "com.riseon.unrelated"),
-                ("expression", "[3.0.0,5.0.0)"),
+                ("expression", "[3.0.0,6.0.0)"),
                 ("define", "UNRELATED_SUPPORT_DEBUG"),
             ):
                 changed = copy.deepcopy(original)

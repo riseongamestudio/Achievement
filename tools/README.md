@@ -12,6 +12,19 @@ Run the same cheap contracts with:
 python -m unittest discover -s tools/tests -p test_debug_contracts.py
 ```
 
+## Standalone bridge compiler preflight
+
+Before running a fresh consumer, compile both `Runtime/Debug` source sets with
+Unity 6000.7 DotNetSdk Roslyn. Use the real Unity/BCL references from the
+corresponding runtime response files plus the assemblies declared by each Debug
+asmdef, including Debug 5.x and Debug.Tools. Preserve the original assembly names
+for friend access, write outputs outside the baseline, and retain response files,
+input hashes and exit codes. No stub API or compatibility alias is needed.
+
+This preflight checks command API compatibility; it does not prove Unity asmdef
+activation, generated registration, stripping, native build or device behavior.
+The release profiles below remain required when their inputs change.
+
 ## Release coverage
 
 Use the public pinned RiseOn tooling and its official batched Unity harness.
@@ -22,9 +35,9 @@ check forbidden names explicitly in the raw inventory.
 
 | Profile | Required evidence |
 | --- | --- |
-| Supported Debug, Odin, Core + Cloud | Editor inventory contains both Achievement Debug modules; the Final Android inventory contains both product runtimes and neither optional module. Reuse unchanged exact-input batch evidence. |
+| Supported Debug 5.x, Odin, Core + Cloud | Editor inventory contains both Achievement Debug modules; the Final Android inventory contains both product runtimes and neither optional module. Reuse unchanged exact-input batch evidence. |
 | `core-debug-absent` | One Editor-only batch with real Core dependencies and no Debug/Auth/Cloud. Require Core runtime and Editor assemblies; forbid Debug, Debug.Tools and Achievement.Debug; confirm the resolved package graph has no Debug. |
-| `cloud-debug-unsupported` | One Editor-only batch with Core/Cloud and real unchanged Auth/Debug source. Change only the copied Debug manifest version to 4.0.0. Require Core/Cloud runtime and Editor assemblies plus Auth/Debug; forbid both Achievement Debug modules. This metadata fixture proves the version gate, not a future Debug 4 API. |
+| `cloud-debug-unsupported` | One Editor-only batch with Core/Cloud and real unchanged Auth/Debug source. Change only the copied Debug manifest version to 6.0.0. Require Core/Cloud runtime and Editor assemblies plus Auth/Debug; forbid both Achievement Debug modules. This metadata fixture proves the version gate, not a future Debug 6 API. |
 | No Odin | The single fresh release consumer validates the exact expected Requirements diagnostics. Do not repeat that consumer for every Debug state. Keep the separately required post-serve consumer pair. |
 | Tester/native/platform acceptance | Keep the release's real BuildPlayer/native obligations and their exact candidate attribution. A symbol-injected script compile does not replace them. |
 
