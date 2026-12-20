@@ -4,6 +4,10 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [4.0.4] - 2026-12-20
+
+- Fixed the simulation outcome picker to use Core's ChoiceFieldUtility in Unity 6.7.
+
 ## [4.0.3] - 2026-12-19
 
 - Reissued for Unity 6000.7.0f1 with the reviewed UPM tooling pin.

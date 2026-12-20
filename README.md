@@ -27,7 +27,7 @@ Install Core for local achievement state:
 Install Cloud when Play Games or Game Center synchronization is needed:
 
 ```json
-{"com.riseon.achievement.cloud":"4.0.3"}
+{"com.riseon.achievement.cloud":"4.0.4"}
 ```
 
 See [Core](Core/README.md) and [Cloud](Cloud/README.md) for dependency and platform setup.
