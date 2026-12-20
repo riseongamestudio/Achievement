@@ -4,6 +4,29 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [4.0.4] - 2026-12-20
+
+- Fixed the simulation outcome picker to use Core's ChoiceFieldUtility in Unity 6.7.
+
+## [4.0.3] - 2026-12-19
+
+- Reissued for Unity 6000.7.0f1 with the reviewed UPM tooling pin.
+
+## [4.0.2] - 2026-12-19
+
+- Reissued the Odin 4.1 migration with the corrected release tooling pin.
+
+
+## [4.0.1] - 2026-12-19
+
+- Corrected the Odin 4.1 release tooling pin and retained the Bootstrap 6/Core 8 dependency migration.
+
+
+## [4.0.0] - 2026-12-19
+
+- Migrated to Achievement 3, Auth 5, Bootstrap 6, and Core 8. Legacy Bootstrapper, Serializables, and Utils dependencies were removed.
+- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1`.
+
 ## [3.1.1] - 2026-12-12
 
 - Version 3.1.0 was not published to the registry; this release includes its planned Tester/Marketing and local-only behavior.
@@ -89,3 +112,5 @@ Release documentation records the current behavior and migration facts for this 
 
 - Release documentation records the current behavior and migration facts for this version.
 - Release documentation records the current behavior and migration facts for this version.
+
+<!-- Registry closure rechecked after Core 3.0.3 served. -->

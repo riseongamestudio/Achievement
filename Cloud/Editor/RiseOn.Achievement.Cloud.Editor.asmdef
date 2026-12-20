@@ -14,8 +14,8 @@
     "RiseOn.Auth.Editor"
   ],
   "defineConstraints": [
-  "ODIN_INSPECTOR_4_1"
-],
+    "ODIN_INSPECTOR_4_1"
+  ],
   "includePlatforms": [
     "Editor"
   ]
