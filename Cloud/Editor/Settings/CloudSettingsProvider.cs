@@ -21,7 +21,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
         internal CloudSettingsProvider() : base("Project/RiseOn/Achievement/Cloud", SettingsScope.Project) { label = "Cloud"; }
         [SettingsProvider] private static SettingsProvider Create() { return new CloudSettingsProvider(); }
         [MenuItem("RiseOn/Achievement/Cloud", priority = 100)] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement/Cloud"); }
-        internal static void CreateAsset() { if (AchievementCloudSettings.Current != null) return; Directory.CreateDirectory(Path.GetDirectoryName(AchievementCloudSettings.AssetPath)); var settings = ScriptableObject.CreateInstance<AchievementCloudSettings>(); settings.appliedAuthoring = CloudArtifacts.Authoring(settings); AssetDatabase.CreateAsset(settings, AchievementCloudSettings.AssetPath); AssetDatabase.SaveAssets(); }
+        internal static void CreateAsset() { if (AchievementCloudSettings.Current != null) return; LocalAuthoringFiles.RequirePath(AchievementCloudSettings.AssetPath, true); Directory.CreateDirectory(Path.GetDirectoryName(AchievementCloudSettings.AssetPath)); AssetDatabase.Refresh(); LocalAuthoringFiles.RequirePath(AchievementCloudSettings.AssetPath, true); var settings = ScriptableObject.CreateInstance<AchievementCloudSettings>(); settings.appliedAuthoring = CloudArtifacts.Authoring(settings); AssetDatabase.CreateAsset(settings, AchievementCloudSettings.AssetPath); EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings); }
         public override void OnDeactivate() {
             AssemblyReloadEvents.beforeAssemblyReload -= Reloading;
             var settings = AchievementCloudSettings.Current;
