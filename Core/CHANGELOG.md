@@ -4,6 +4,25 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-19
+
+- Reissued for Unity 6000.7.0f1 with the reviewed UPM tooling pin.
+
+## [3.0.2] - 2026-12-19
+
+- Reissued the Odin 4.1 migration with the corrected release tooling pin.
+
+
+## [3.0.1] - 2026-12-19
+
+- Corrected the Odin 4.1 release tooling pin and retained the Bootstrap 6/Core 8 dependency migration.
+
+
+## [3.0.0] - 2026-12-19
+
+- Migrated the package to RiseOn Data 5, Bootstrap 6, Core 8, and Serialization 5. This is a major release with no legacy dependency aliases.
+- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1`.
+
 ## [2.0.1] - 2026-12-12
 
 - Translate the remaining released-section heading to English. Runtime and public APIs are unchanged.
