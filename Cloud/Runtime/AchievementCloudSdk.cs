@@ -10,7 +10,8 @@ namespace RiseOn.Achievement.Cloud {
     public static partial class AchievementCloudSdk {
         public static AchievementCloudBootStep Boot { get; } = new();
         private static CloudSession session;
-        private static IDisposable local, auth;
+        private static IDisposable local;
+        private static Action<AuthState> auth;
         internal static Func<ICloudPlatform> editorPlatform;
         internal static Func<ICloudPlatform> gameKitPlatform;
         internal static CloudRetryResult Diagnostics => session?.Last;
@@ -35,7 +36,7 @@ namespace RiseOn.Achievement.Cloud {
                 notSetUp = true;
                 if (!notSetUpReported) {
                     notSetUpReported = true;
-                    if (AuthSdk.State.Status is not AuthStatus.LocalOnly || AuthSdk.State.Error?.Code is not AuthCode.Configuration) UnityEngine.Debug.LogWarning("RiseOn Achievement.Cloud: Platform achievements are not set up in this build; local progress is retained for later sync.");
+                    if (AuthSdk.State.Status is not AuthStatus.LocalOnly || AuthSdk.State.Code is not AuthCode.Configuration) UnityEngine.Debug.LogWarning("RiseOn Achievement.Cloud: Platform achievements are not set up in this build; local progress is retained for later sync.");
                 }
                 return Unavailable("Boot");
             }
@@ -44,7 +45,8 @@ namespace RiseOn.Achievement.Cloud {
             try {
                 session = new(CreatePlatform(), CloudBinding.StateKey, CloudBinding.Mappings, CloudBinding.Banner, CloudIdentity.Read, Validate);
                 local = AchievementSdk.ObserveChanges(_ => session?.Trigger());
-                auth = AuthSdk.ObserveState(_ => session?.Trigger());
+                auth = _ => session?.Trigger();
+                AuthSdk.StateChanged += auth; session.Trigger();
                 Application.focusChanged += Focus; Application.quitting += Shutdown;
                 _ = AwaitBoot(session, BootstrapSdk.WhenReady());
                 return new(CloudCode.Success, "Boot", AuthSdk.State.Platform);
@@ -65,7 +67,7 @@ namespace RiseOn.Achievement.Cloud {
             static async Task AwaitBoot(CloudSession target, UniTask completed) { try { await completed; target.Ready(); } catch (OperationCanceledException) { } catch (Exception error) { UnityEngine.Debug.LogException(error); } }
             static async Task<CloudResult> Validate(long generation) {
                 var result = await AuthSdk.ValidateSessionAsync(generation);
-                return result.Succeeded ? new(CloudCode.Success, "ValidateSession", result.Value.Platform) : new(CloudCode.StaleSession, "ValidateSession", AuthSdk.State.Platform, result.Error.Message, result.Error.VendorDomain, result.Error.VendorCode);
+                return result.IsSuccess ? new(CloudCode.Success, "ValidateSession", result.Value.Platform) : new(CloudCode.StaleSession, "ValidateSession", AuthSdk.State.Platform, result.Error.Message, result.Error.VendorDomain, result.Error.VendorCode);
             }
         }
         public static Task<CloudRetryResult> RetryPendingAsync(CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudRetryResult(new(CloudCode.Canceled, "Retry"))) : session == null ? Task.FromResult(new CloudRetryResult(Unavailable("Retry"))) : CloudThread.Wait(session.Retry(), token, () => new CloudRetryResult(new(CloudCode.Canceled, "Retry")))); }
@@ -79,6 +81,6 @@ namespace RiseOn.Achievement.Cloud {
                 _ => false
             });
         }
-        internal static void Shutdown() { notSetUp = false; Application.focusChanged -= Focus; Application.quitting -= Shutdown; local?.Dispose(); auth?.Dispose(); local = null; auth = null; session?.Dispose(); session = null; }
+        internal static void Shutdown() { notSetUp = false; Application.focusChanged -= Focus; Application.quitting -= Shutdown; local?.Dispose(); if (auth != null) AuthSdk.StateChanged -= auth; local = null; auth = null; session?.Dispose(); session = null; }
     }
 }

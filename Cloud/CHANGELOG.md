@@ -4,6 +4,7 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- **Breaking:** needs the RiseOn.Auth release with `UniTask`, `Result` and the `AuthSdk.StateChanged` event.
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - No App Open ad follows the achievement screen.
 - The Cloud menu item is no longer separated from other packs by a line.
