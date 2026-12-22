@@ -7,7 +7,7 @@
     "RiseOn.Achievement.Cloud.Editor",
     "RiseOn.Achievement",
     "RiseOn.Auth",
-    "RiseOn.Data",
+    "RiseOn.Data", "RiseOn.Data.TestSupport",
     "RiseOn.Bootstrap",
     "RiseOn.Core.Editor",
     "RiseOn.Debug",

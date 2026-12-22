@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using RiseOn.Data;
+using RiseOn.Data.TestSupport;
 using UnityEngine.TestTools;
 
 namespace RiseOn.Achievement.PlayTests {
@@ -17,8 +18,7 @@ namespace RiseOn.Achievement.PlayTests {
                 AchievementSdk.Shutdown(); AchievementCatalog.Clear();
                 var state = new DataKey<AchievementState>(Guid.NewGuid(), "AchievementPlayFixture", 1);
                 var progress = new ProgressAchievementKey(Guid.NewGuid(), "TenVictories", 10, true);
-                DataCatalog.RegisterGenerated(state);
-                Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
+                await using var save = await TestSave.OpenAsync(state);
                 AchievementCatalog.RegisterGenerated(state, new AchievementKey[] { progress });
                 Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
                 var thread = Thread.CurrentThread.ManagedThreadId; var changes = 0;

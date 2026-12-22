@@ -4,6 +4,7 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - No App Open ad follows the achievement screen.
 - The Cloud menu item is no longer separated from other packs by a line.
 - The link to Bootstrap is the shared one, in the same place on every settings page.

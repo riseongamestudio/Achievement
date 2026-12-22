@@ -4,6 +4,7 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - Move the Achievement simulation controls into a collapsed foldout at the bottom of Project Settings and remove the separate simulation menu and window.
 - The menu opens Achievement directly, or as "Local" beside "Cloud".
 - The link to Bootstrap is the shared one, in the same place on every settings page.

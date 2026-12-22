@@ -4,7 +4,7 @@
   "references": [
     "UniTask",
     "RiseOn.Achievement",
-    "RiseOn.Data",
+    "RiseOn.Data", "RiseOn.Data.TestSupport",
     "RiseOn.Bootstrap"
   ],
   "includePlatforms": [],

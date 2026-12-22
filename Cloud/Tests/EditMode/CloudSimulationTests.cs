@@ -7,6 +7,7 @@ using RiseOn.Achievement;
 using RiseOn.Achievement.Cloud.Editor;
 using RiseOn.Auth;
 using RiseOn.Data;
+using RiseOn.Data.TestSupport;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -24,6 +25,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
         }
         [UnityTest] public IEnumerator AuthAndLocalFixtureDriveSimulation() {
             SessionState.SetBool("AchievementCloud.IsolatedSimulation", true);
+            ConfigureTestBoot(); // Play mode may start without a domain reload.
             yield return new EnterPlayMode();
             var task = Check(); while (!task.IsCompleted) yield return null;
             var error = task.Exception?.GetBaseException();
@@ -35,6 +37,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
             else if (flush.IsCanceled) error ??= new OperationCanceledException("Simulation data flush was canceled.");
             else if (!flush.Result.IsSuccess) error ??= new InvalidOperationException(flush.Result.ToString());
             SessionState.SetBool("AchievementCloud.IsolatedSimulation", false);
+            typeof(BootstrapSdk).GetField("testMarker", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, null);
             yield return new ExitPlayMode();
             var editor = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name is "RiseOn.Auth.Editor");
             editor.GetType("RiseOn.Auth.Editor.AuthSimulation").GetMethod("Install", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
@@ -43,12 +46,10 @@ namespace RiseOn.Achievement.Cloud.Tests {
                 // Auth's overlay is a separate package view; this fixture exercises its real session without that view.
                 typeof(AuthSdk).GetField("editorStarted", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, null);
                 var progress = new ProgressAchievementKey(new Guid("d951d72386dc4cf1a50ac5e94991c84d"), "CloudSimulationProgress", 2, false);
-                // A clean consumer project has no generated catalog files; own the fixture catalog explicitly.
                 var stateKey = new DataKey<AchievementState>(new Guid("7c9f6aaf0d4a4c8b8c5f0a3c9f1b2e77"), "CloudSimulationState", 1);
-                DataCatalog.RegisterGenerated(stateKey);
+                await using var save = await TestSave.OpenAsync(stateKey);
                 AchievementCatalog.RegisterGenerated(stateKey, new AchievementKey[] { progress });
                 CloudBinding.RegisterGenerated(stateKey, Array.Empty<CloudMapping>(), null, false);
-                Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.IsTrue((await AuthSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.AreEqual(AuthStatus.SignedIn, AuthSdk.State.Status);

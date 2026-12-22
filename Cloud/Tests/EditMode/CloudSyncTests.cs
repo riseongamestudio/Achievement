@@ -10,11 +10,13 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using RiseOn.Auth;
 using RiseOn.Data;
+using RiseOn.Data.TestSupport;
 using UnityEngine.TestTools;
 namespace RiseOn.Achievement.Cloud.Tests {
     public sealed class CloudSyncTests {
         private static readonly DataKey<AchievementState> state = new(new Guid("d47542589e30497ea13c210c7425a383"), "CloudTestState", 1);
         private static readonly ProgressAchievementKey key = new(new Guid("74b7dd4ffb764997aefda887224a912a"), "CloudProgress", 10, true);
+        private TestSave save;
         private CloudIdentity identity;
         private FakePlatform platform;
         private CloudSession session;
@@ -24,15 +26,12 @@ namespace RiseOn.Achievement.Cloud.Tests {
             // The core deliberately exposes no reset API. Reflection is confined to this Editor test fixture.
             typeof(AchievementSdk).GetMethod("Shutdown", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
             typeof(AchievementCatalog).GetMethod("Clear", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
-            var directory = Path.GetFullPath("Library/RiseOn/DataSimulation/Store");
-            if (Directory.Exists(directory)) foreach (var path in Directory.GetFiles(directory, state.Id.ToString("N") + ".data*")) File.Delete(path);
-            DataCatalog.RegisterGenerated(state);
-            Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
+            save = await TestSave.OpenAsync(state);
             AchievementCatalog.RegisterGenerated(state, new AchievementKey[] { key });
             Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
             identity = new(true, AuthPlatform.Android, 1, "test-owner-a"); platform = new(); session = NewSession();
         }); }
-        [UnityTearDown] public IEnumerator Teardown() { return Run(async () => { foreach (var current in sessions) current.Dispose(); sessions.Clear(); await DataSdk.FlushAsync(); }); }
+        [UnityTearDown] public IEnumerator Teardown() { return Run(async () => { foreach (var current in sessions) current.Dispose(); sessions.Clear(); if (save != null) await save.DisposeAsync(); save = null; }); }
         private CloudSession NewSession(CloudMapping mapping = null, Func<long, Task<CloudResult>> validate = null) {
             var value = new CloudSession(platform, state, new[] { mapping ?? new CloudMapping(key.Id, 10, 1, "android.id", "ios.id") }, false, () => identity, validate ?? (_ => Task.FromResult(new CloudResult(CloudCode.Success, "Validate")))); sessions.Add(value); return value;
         }

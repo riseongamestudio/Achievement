@@ -5,7 +5,7 @@
     "UniTask",
     "RiseOn.Achievement",
     "RiseOn.Achievement.Editor",
-    "RiseOn.Data",
+    "RiseOn.Data", "RiseOn.Data.TestSupport",
     "RiseOn.Bootstrap",
     "RiseOn.Core.Editor",
     "RiseOn.Core.TestSupport"

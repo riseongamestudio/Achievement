@@ -27,7 +27,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
             } finally { UnityEngine.Object.DestroyImmediate(settings); }
 
             static void FreshEmptyRows() {
-                Assert.That(AchievementCloudSettings.Current, Is.Null, "Run the validator table with isolated settings.");
+                Assume.That(AchievementCloudSettings.Current, Is.Null, "This table needs a project without Achievement.Cloud settings.");
                 using var outputs = new GeneratedFiles(CloudArtifacts.SourcePath, CloudArtifacts.AssemblyPath);
                 try {
                     if (File.Exists(CloudArtifacts.SourcePath)) File.Delete(CloudArtifacts.SourcePath);
