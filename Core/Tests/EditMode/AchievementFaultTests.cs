@@ -24,7 +24,7 @@ namespace RiseOn.Achievement.FaultTests {
                 Assert.IsTrue(AchievementSdk.Open().IsSuccess);
                 Assert.IsTrue((await AchievementSdk.IncrementAsync(key, 3)).IsSuccess);
                 var version = AchievementSdk.Load().Version;
-                var events = 0; using var observer = AchievementSdk.ObserveChanges(_ => events++);
+                var events = 0; AchievementSdk.Changed += _ => events++;
                 var path = save.FilePath;
 #pragma warning disable RODA001 // Lock only this disposable fixture's committed file.
                 var before = File.ReadAllBytes(path);

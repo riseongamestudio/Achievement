@@ -10,29 +10,26 @@ namespace RiseOn.Achievement {
         private readonly DataKey<AchievementState> stateKey;
         private readonly AchievementKey[] definitions;
         private readonly int thread = Thread.CurrentThread.ManagedThreadId;
-        private readonly List<Observer> observers = new();
         private readonly Queue<AchievementChange> notifications = new();
-        private IDisposable subscription;
+        private Action<DataChange> dataChanged;
         private Task tail = Task.CompletedTask;
         private bool disposed;
         private bool delivering;
+        internal bool Disposed => disposed;
         internal AchievementSession(DataKey<AchievementState> key, AchievementKey[] definitions) { stateKey = key; this.definitions = (AchievementKey[])definitions.Clone(); }
         internal Result<AchievementCode> Open() {
             Check(); var snapshot = Load();
             var result = snapshot.IsSuccess ? Result<AchievementCode>.Success(snapshot.Code) : Result<AchievementCode>.Failure(snapshot.Code, snapshot.Error);
             if (!result.IsSuccess) return result;
-            subscription = DataSdk.ObserveChanges(new[] { stateKey }, change => Publish(this, new AchievementChange(Load(), change.Cause)));
+            dataChanged = change => { if (change.Key == stateKey) Publish(this, new AchievementChange(Load(), change.Cause)); };
+            DataSdk.Changed += dataChanged;
             return result;
 
             static void Publish(AchievementSession context, AchievementChange change) {
                 context.notifications.Enqueue(change); if (context.delivering) return;
                 context.delivering = true;
                 try {
-                    while (!context.disposed && context.notifications.Count > 0) {
-                        var next = context.notifications.Dequeue();
-                        foreach (var observer in context.observers.ToArray()) Deliver(observer, next);
-                        context.observers.RemoveAll(x => x.Disposed);
-                    }
+                    while (!context.disposed && context.notifications.Count > 0) AchievementSdk.Raise(context, context.notifications.Dequeue());
                 } finally { context.delivering = false; }
             }
         }
@@ -102,25 +99,7 @@ namespace RiseOn.Achievement {
             }
             return null;
         }
-        internal IDisposable Observe(Action<AchievementChange> callback) {
-            Check(); if (disposed) throw new ObjectDisposedException(nameof(AchievementSession));
-            var observer = new Observer(callback ?? throw new ArgumentNullException(nameof(callback)), thread, observers); observers.Add(observer);
-            // Add before replay, so a reentrant mutation cannot be missed by this observer.
-            Deliver(observer, new AchievementChange(Load(), "Replay")); return observer;
-        }
-        private static void Deliver(Observer observer, AchievementChange change) {
-            if (observer.Disposed) return;
-            try { observer.callback(change); } catch (Exception error) { UnityEngine.Debug.LogException(error); }
-        }
-        public void Dispose() { Check(); disposed = true; subscription?.Dispose(); subscription = null; foreach (var observer in observers.ToArray()) observer.Dispose(); observers.Clear(); notifications.Clear(); }
+        public void Dispose() { Check(); disposed = true; DataSdk.Changed -= dataChanged; notifications.Clear(); }
         private void Check() { if (Thread.CurrentThread.ManagedThreadId != thread) throw new InvalidOperationException("Call Achievement APIs on the Unity main thread."); }
-        private sealed class Observer : IDisposable {
-            internal readonly Action<AchievementChange> callback;
-            private readonly int thread;
-            private readonly List<Observer> owner;
-            internal bool Disposed { get; private set; }
-            internal Observer(Action<AchievementChange> callback, int thread, List<Observer> owner) { this.callback = callback; this.thread = thread; this.owner = owner; }
-            public void Dispose() { if (Thread.CurrentThread.ManagedThreadId != thread) throw new InvalidOperationException("Dispose Achievement subscriptions on the Unity main thread."); Disposed = true; owner.Remove(this); }
-        }
     }
 }

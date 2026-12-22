@@ -10,7 +10,7 @@ namespace RiseOn.Achievement.Cloud {
     public static partial class AchievementCloudSdk {
         public static AchievementCloudBootStep Boot { get; } = new();
         private static CloudSession session;
-        private static IDisposable local;
+        private static Action<AchievementChange> local;
         private static Action<AuthState> auth;
         internal static Func<ICloudPlatform> editorPlatform;
         internal static Func<ICloudPlatform> gameKitPlatform;
@@ -45,7 +45,8 @@ namespace RiseOn.Achievement.Cloud {
             var snapshot = AchievementSdk.Load(); if (!snapshot.IsSuccess) return CloudResults.Of(CloudCode.DataFailure, "Boot", message: snapshot.ToString());
             try {
                 session = new(CreatePlatform(), CloudBinding.StateKey, CloudBinding.Mappings, CloudBinding.Banner, CloudIdentity.Read, Validate);
-                local = AchievementSdk.ObserveChanges(_ => session?.Trigger());
+                local = _ => session?.Trigger();
+                AchievementSdk.Changed += local;
                 auth = _ => session?.Trigger();
                 AuthSdk.StateChanged += auth; session.Trigger();
                 Application.focusChanged += Focus; Application.quitting += Shutdown;
@@ -100,6 +101,6 @@ namespace RiseOn.Achievement.Cloud {
                 _ => false
             });
         }
-        internal static void Shutdown() { notSetUp = false; Application.focusChanged -= Focus; Application.quitting -= Shutdown; local?.Dispose(); if (auth != null) AuthSdk.StateChanged -= auth; local = null; auth = null; session?.Dispose(); session = null; }
+        internal static void Shutdown() { notSetUp = false; Application.focusChanged -= Focus; Application.quitting -= Shutdown; if (local != null) AchievementSdk.Changed -= local; if (auth != null) AuthSdk.StateChanged -= auth; local = null; auth = null; session?.Dispose(); session = null; }
     }
 }

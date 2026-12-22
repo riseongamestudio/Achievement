@@ -32,9 +32,18 @@ namespace RiseOn.Achievement {
             if (session == null) return AchievementResults.NotOpen(operation, Boot.Result);
             return await session.Mutate(key, total, operation, token);
         }
-        public static IDisposable ObserveChanges(Action<AchievementChange> observer) { return (session ?? throw new InvalidOperationException("Boot Achievement before observing changes.")).Observe(observer); }
+        /// <summary>Raised on the main thread after achievement progress on this device changed. Read <see cref="Load"/> for the current state.</summary>
+        public static event Action<AchievementChange> Changed;
+        internal static void Raise(AchievementSession source, AchievementChange change) {
+            if (Changed is not { } handlers) return;
+            foreach (Action<AchievementChange> handler in handlers.GetInvocationList()) {
+                // A handler may shut the pack down.
+                if (source.Disposed) return;
+                try { handler(change); } catch (Exception error) { UnityEngine.Debug.LogException(error); }
+            }
+        }
         internal static void Shutdown() { Application.quitting -= Shutdown; session?.Dispose(); session = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetSession() { Shutdown(); AchievementCatalog.Clear(); }
+        private static void ResetSession() { Shutdown(); AchievementCatalog.Clear(); Changed = null; }
     }
 }

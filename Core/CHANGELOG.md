@@ -4,6 +4,8 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- Settings: achievements are reordered by dragging, the key is edited in the row's title, and the rename, apply, discard and undo buttons are below the Definitions section.
+- **Breaking:** `AchievementSdk.ObserveChanges(observer)` -> the `AchievementSdk.Changed` event. It works before boot and does not replay the current state: read `AchievementSdk.Load()` first.
 - **Breaking:** `AchievementResult` -> `RiseOn.Core.Result<AchievementCode>`; `AchievementSnapshot.Result` -> `Code`, `IsSuccess` and `ResultError Error`; Data failures carry the Data code in `Error.VendorCode`.
 - **Breaking:** `UnlockAsync` and `IncrementAsync` return `UniTask`, wait for the boot step, and canceling the token throws `OperationCanceledException`.
 - `AchievementSdk.IsReady` is new.

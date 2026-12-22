@@ -2,7 +2,7 @@
 
 The maintainer maintains the principle of reading detached state, checking the schema, and writing over Data with the expected version. Mutation is queued before running; StaleLocal do import causes the mutation to re-read the selected snapshot. The total step only increases within a local snapshot; import can choose a lower snapshot.
 
-The game canceling the waiter still leaves the received mutation running in the queue. Observer receives current replays, commits and imports on main thread; dispose/shutdown stops delivering notifications. Callback errors are clearly logged, without losing other subscribers' commit results.
+The game canceling the waiter still leaves the received mutation running in the queue. `AchievementSdk.Changed` reports commits and imports on the main thread, without a replay; shutdown stops delivering notifications. Callback errors are clearly logged, without losing other subscribers' commit results.
 
 The maintainer collates the following error points when fixing the stream:
 
@@ -17,7 +17,7 @@ The maintainer collates the following error points when fixing the stream:
 | Import → pending mutation | Expected old version | Re-read the selected snapshot Data and then apply the absolute |
 | Data commit → game | WriteFailed/ExternalChange | DataFailure; view continues to read the committed snapshot, keeping the original error |
 | Game cancel → waiter | Stop waiting after receiving mutation | Canceled; Received mutations are still processed |
-| Callback → other subscribers | Observer throw | Log the exception clearly and continue to deliver the snapshot to another subscriber |
+| Callback → other subscribers | Subscriber throws | Log the exception clearly and continue to deliver the snapshot to another subscriber |
 | Reload/shutdown → observer | Old callback | Dispose subscription; do not replay reward/claim |
 
 [Main README](../../README.md)

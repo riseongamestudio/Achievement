@@ -38,7 +38,9 @@ namespace RiseOn.Achievement.Tests {
         [Test]
         public void GettersDoNotBoot() {
             Assert.AreEqual(AchievementCode.NotInitialized, AchievementSdk.Load().Code);
-            Assert.Throws<InvalidOperationException>(() => AchievementSdk.ObserveChanges(_ => { }));
+            Action<AchievementChange> ignore = _ => { };
+            AchievementSdk.Changed += ignore; AchievementSdk.Changed -= ignore;
+            Assert.IsFalse(AchievementSdk.IsReady);
         }
 
         [Test]
@@ -84,11 +86,11 @@ namespace RiseOn.Achievement.Tests {
         [UnityTest]
         public IEnumerator QueueSerializesAbsoluteTotals() { return Run(async () => {
             AchievementSdk.Open(); var seen = new List<long>();
-            using var observer = AchievementSdk.ObserveChanges(change => seen.Add(change.Snapshot.Entries.Single(x => x.Key == ten).Steps));
+            using var observer = Listen(change => seen.Add(change.Snapshot.Entries.Single(x => x.Key == ten).Steps));
             var pending = new[] { AchievementSdk.IncrementAsync(ten, 5).AsTask(), AchievementSdk.IncrementAsync(ten, 2).AsTask(), AchievementSdk.IncrementAsync(ten, 10).AsTask(), AchievementSdk.IncrementAsync(ten, 7).AsTask(), AchievementSdk.UnlockAsync(win).AsTask() };
             var results = await Task.WhenAll(pending);
             Assert.IsTrue(results.All(x => x.IsSuccess));
-            CollectionAssert.AreEqual(new long[] { 0, 5, 10, 10 }, seen);
+            CollectionAssert.AreEqual(new long[] { 5, 10, 10 }, seen);
             Assert.AreEqual(10, AchievementSdk.Load().Entries.Single(x => x.Key == ten).Steps);
         }); }
 
@@ -96,14 +98,14 @@ namespace RiseOn.Achievement.Tests {
         public IEnumerator ObserverCanEnqueueWithoutOvertakingExistingWrites() { return Run(async () => {
             AchievementSdk.Open(); Task<Result<AchievementCode>> reentrant = null;
             var seen = new List<long>();
-            using var observer = AchievementSdk.ObserveChanges(change => {
+            using var observer = Listen(change => {
                 var steps = change.Snapshot.Entries.Single(x => x.Key == ten).Steps; seen.Add(steps);
                 if (steps is 2) reentrant = AchievementSdk.IncrementAsync(ten, 8).AsTask();
             });
             var first = AchievementSdk.IncrementAsync(ten, 2).AsTask();
             var second = AchievementSdk.IncrementAsync(ten, 5).AsTask();
             await Task.WhenAll(first, second); Assert.IsNotNull(reentrant); await reentrant;
-            CollectionAssert.AreEqual(new long[] { 0, 2, 5, 8 }, seen);
+            CollectionAssert.AreEqual(new long[] { 2, 5, 8 }, seen);
         }); }
 
         [UnityTest]
@@ -123,17 +125,17 @@ namespace RiseOn.Achievement.Tests {
         }); }
 
         [UnityTest]
-        public IEnumerator ImportReplaysChosenSnapshotWithoutMerging() { return Run(async () => {
+        public IEnumerator ImportReportsChosenSnapshotWithoutMerging() { return Run(async () => {
             AchievementSdk.Open(); await AchievementSdk.IncrementAsync(ten, 8);
             var seen = new List<AchievementChange>(); var thread = Thread.CurrentThread.ManagedThreadId;
-            using var observer = AchievementSdk.ObserveChanges(change => { Assert.AreEqual(thread, Thread.CurrentThread.ManagedThreadId); seen.Add(change); });
-            Assert.AreEqual(1, seen.Count); Assert.AreEqual(8, seen[0].Snapshot.Entries.Single(x => x.Key == ten).Steps);
+            using var observer = Listen(change => { Assert.AreEqual(thread, Thread.CurrentThread.ManagedThreadId); seen.Add(change); });
+            Assert.AreEqual(0, seen.Count); Assert.AreEqual(8, AchievementSdk.Load().Entries.Single(x => x.Key == ten).Steps);
             var imported = new AchievementState { Entries = new() { [ten.Id.ToString("N")] = new AchievementProgress { Steps = 3, Target = 10, Schema = 1 } } };
             var bytes = DataSdk.EncodeSnapshot(state, imported); Assert.IsTrue(bytes.IsSuccess);
             Assert.IsTrue((await DataSdk.ImportAsync(state, 1, bytes.Value, DataSdk.Load(state).Version, "SnapshotSelection")).IsSuccess);
-            Assert.AreEqual(2, seen.Count); Assert.AreEqual("SnapshotSelection", seen[1].Cause);
-            Assert.AreEqual(3, seen[1].Snapshot.Entries.Single(x => x.Key == ten).Steps);
-            observer.Dispose(); await AchievementSdk.IncrementAsync(ten, 4); Assert.AreEqual(2, seen.Count);
+            Assert.AreEqual(1, seen.Count); Assert.AreEqual("SnapshotSelection", seen[0].Cause);
+            Assert.AreEqual(3, seen[0].Snapshot.Entries.Single(x => x.Key == ten).Steps);
+            observer.Dispose(); await AchievementSdk.IncrementAsync(ten, 4); Assert.AreEqual(1, seen.Count);
         }); }
 
         [UnityTest]
@@ -215,14 +217,28 @@ namespace RiseOn.Achievement.Tests {
             Assert.IsInstanceOf<InvalidOperationException>(error);
         }); }
 
-        [Test]
-        public void EmptyCatalogAndSubscriptionLifetime() {
-            AchievementCatalog.Clear(); AchievementCatalog.RegisterGenerated(state, Array.Empty<AchievementKey>());
-            Assert.IsTrue(AchievementSdk.Open().IsSuccess);
-            var count = 0; using var observer = AchievementSdk.ObserveChanges(_ => count++);
-            Assert.AreEqual(1, count); AchievementSdk.Shutdown();
-            Assert.AreEqual(AchievementCode.NotInitialized, AchievementSdk.Load().Code);
-            observer.Dispose(); Assert.IsTrue(AchievementSdk.Open().IsSuccess); Assert.AreEqual(1, count);
+        [UnityTest]
+        public IEnumerator SubscriptionSurvivesRestartAndAThrowingSubscriber() { return Run(async () => {
+            AchievementCatalog.Clear(); AchievementCatalog.RegisterGenerated(state, new AchievementKey[] { win });
+            var count = 0;
+            using var bad = Listen(_ => throw new InvalidOperationException("Injected subscriber"));
+            using var good = Listen(_ => count++);
+            Assert.IsTrue(AchievementSdk.Open().IsSuccess); Assert.AreEqual(0, count);
+            AchievementSdk.Shutdown(); Assert.IsTrue(AchievementSdk.Open().IsSuccess);
+            LogAssert.Expect(UnityEngine.LogType.Exception, "InvalidOperationException: Injected subscriber");
+            Assert.IsTrue((await AchievementSdk.UnlockAsync(win)).IsSuccess);
+            Assert.AreEqual(1, count);
+        }); }
+
+        private static IDisposable Listen(Action<AchievementChange> handler) {
+            AchievementSdk.Changed += handler;
+            return new Listener(handler);
+        }
+
+        private sealed class Listener : IDisposable {
+            private readonly Action<AchievementChange> handler;
+            internal Listener(Action<AchievementChange> handler) => this.handler = handler;
+            public void Dispose() => AchievementSdk.Changed -= handler;
         }
 
         private static IEnumerator Run(Func<Task> scenario) {

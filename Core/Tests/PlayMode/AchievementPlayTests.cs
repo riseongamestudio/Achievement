@@ -22,17 +22,19 @@ namespace RiseOn.Achievement.PlayTests {
                 AchievementCatalog.RegisterGenerated(state, new AchievementKey[] { progress });
                 Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
                 var thread = Thread.CurrentThread.ManagedThreadId; var changes = 0;
-                using var observer = AchievementSdk.ObserveChanges(_ => { Assert.AreEqual(thread, Thread.CurrentThread.ManagedThreadId); changes++; });
+                Action<AchievementChange> count = _ => { Assert.AreEqual(thread, Thread.CurrentThread.ManagedThreadId); changes++; };
+                AchievementSdk.Changed += count;
                 Assert.AreEqual(AchievementCode.CommittedLocal, (await AchievementSdk.IncrementAsync(progress, 6)).Code);
                 var imported = new AchievementState { Entries = new() { [progress.Id.ToString("N")] = new AchievementProgress { Steps = 2, Target = 10, Schema = 1 } } };
                 var encoded = DataSdk.EncodeSnapshot(state, imported);
                 Assert.IsTrue((await DataSdk.ImportAsync(state, 1, encoded.Value, DataSdk.Load(state).Version, "SelectedSnapshot")).IsSuccess);
-                Assert.AreEqual(3, changes); Assert.AreEqual(2, AchievementSdk.Load().Entries.Single().Steps);
+                Assert.AreEqual(2, changes); Assert.AreEqual(2, AchievementSdk.Load().Entries.Single().Steps);
                 AchievementSdk.Shutdown();
                 Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
                 Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
                 Assert.AreEqual(2, AchievementSdk.Load().Entries.Single().Steps);
                 AchievementSdk.Shutdown();
+                AchievementSdk.Changed -= count;
             }
         }
     }
