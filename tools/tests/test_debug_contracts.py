@@ -43,11 +43,12 @@ class DebugContractTests(unittest.TestCase):
         return (
             ("Core", "RiseOn.Achievement", "ACHIEVEMENT_SUPPORT_DEBUG", {
                 "RiseOn.Achievement", "RiseOn.Debug", "RiseOn.Debug.Tools",
-                "RiseOn.Data",
+                "RiseOn.Data", "RiseOn.Core", "UniTask",
             }),
             ("Cloud", "RiseOn.Achievement.Cloud",
              "ACHIEVEMENT_CLOUD_SUPPORT_DEBUG", {
                  "RiseOn.Achievement.Cloud", "RiseOn.Debug", "RiseOn.Debug.Tools",
+                 "RiseOn.Core", "UniTask",
              }),
         )
 
