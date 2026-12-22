@@ -203,7 +203,7 @@ namespace RiseOn.Achievement.Tests {
             using (var locked = new FileStream(Primary, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) {
                 Assert.IsFalse((await save.ReopenAsync()).IsSuccess);
                 var failure = AchievementSdk.Open();
-                Assert.AreEqual(AchievementCode.DataFailure, failure.Code); Assert.AreEqual(nameof(DataCode.NotInitialized), failure.Error.VendorCode);
+                Assert.AreEqual(AchievementCode.DataFailure, failure.Code); Assert.AreEqual(nameof(DataCode.NotReady), failure.Error.VendorCode);
             }
 #pragma warning restore RODA001
         }); }
