@@ -24,7 +24,7 @@ namespace RiseOn.Achievement.FaultTests {
                 Assert.IsTrue(AchievementSdk.Open().IsSuccess);
                 Assert.IsTrue((await AchievementSdk.IncrementAsync(key, 3)).IsSuccess);
                 var version = AchievementSdk.Load().Version;
-                var events = 0; AchievementSdk.Changed += _ => events++;
+                var events = 0; AchievementSdk.Changed += Count; void Count(AchievementChange _) => events++;
                 var path = save.FilePath;
 #pragma warning disable RODA001 // Lock only this disposable fixture's committed file.
                 var before = File.ReadAllBytes(path);
@@ -34,13 +34,15 @@ namespace RiseOn.Achievement.FaultTests {
                     Assert.AreEqual(nameof(DataCode.WriteFailed), failure.Error.VendorCode);
                     Assert.AreEqual(version, AchievementSdk.Load().Version);
                     Assert.AreEqual(3, AchievementSdk.Load().Entries.Single().Steps);
-                    Assert.AreEqual(1, events);
+                    Assert.AreEqual(0, events, "Nothing changed on the disk.");
                 }
                 CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
 #pragma warning restore RODA001
                 // The same step works once the disk does.
                 Assert.IsTrue((await AchievementSdk.IncrementAsync(key, 8)).IsSuccess);
                 Assert.AreEqual(8, AchievementSdk.Load().Entries.Single().Steps);
+                Assert.AreEqual(1, events);
+                AchievementSdk.Changed -= Count;
                 // Flush reports the failed write once, then the save is healthy again.
                 Assert.AreEqual(DataCode.WriteFailed, (await DataSdk.FlushAsync()).Code);
                 Assert.IsTrue((await DataSdk.FlushAsync()).IsSuccess);
