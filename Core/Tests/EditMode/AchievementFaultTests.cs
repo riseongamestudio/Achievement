@@ -31,7 +31,7 @@ namespace RiseOn.Achievement.FaultTests {
                 using (var locked = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) {
                     var failure = await AchievementSdk.IncrementAsync(key, 8);
                     Assert.AreEqual(AchievementCode.DataFailure, failure.Code);
-                    Assert.AreEqual(DataCode.WriteFailed, failure.Data.Code);
+                    Assert.AreEqual(nameof(DataCode.WriteFailed), failure.Error.VendorCode);
                     Assert.AreEqual(version, AchievementSdk.Load().Version);
                     Assert.AreEqual(3, AchievementSdk.Load().Entries.Single().Steps);
                     Assert.AreEqual(1, events);

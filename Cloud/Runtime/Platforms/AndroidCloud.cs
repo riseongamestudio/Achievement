@@ -1,14 +1,15 @@
 ﻿#if UNITY_ANDROID
 using System;
+using RiseOn.Core;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using RiseOn.Auth;
 using UnityEngine;
 namespace RiseOn.Achievement.Cloud {
     internal sealed class AndroidCloud : ICloudPlatform {
-        private static async Task<(CloudResult result, string json)> Call(string operation, params object[] args) {
-            var completed = new TaskCompletionSource<(CloudResult, string)>();
+        private static async UniTask<(Result<CloudCode> result, string json)> Call(string operation, params object[] args) {
+            var completed = new UniTaskCompletionSource<(Result<CloudCode>, string)>();
             Callback callback = null;
             try {
                 callback = new Callback(operation, completed);
@@ -18,11 +19,11 @@ namespace RiseOn.Achievement.Cloud {
                 var arguments = new List<object> { activity }; arguments.AddRange(args); arguments.Add(callback);
                 bridge.CallStatic(operation, arguments.ToArray()); return await completed.Task;
             }
-            catch (Exception error) { return (new(CloudCode.NativeFailure, operation, AuthPlatform.Android, error.Message, error.GetType().FullName, error: error), null); }
+            catch (Exception error) { return (CloudResults.Of(CloudCode.NativeFailure, operation, error.Message, error.GetType().FullName, exception: error), null); }
             finally { GC.KeepAlive(callback); }
         }
-        public async Task<CloudResult> Report(CloudMapping mapping, long steps, bool banner) { return (await Call("report", mapping.android, checked((int)steps), checked((int)mapping.target))).result; }
-        public async Task<NativeLoad> Load(bool force) {
+        public async UniTask<Result<CloudCode>> Report(CloudMapping mapping, long steps, bool banner) { return (await Call("report", mapping.android, checked((int)steps), checked((int)mapping.target))).result; }
+        public async UniTask<NativeLoad> Load(bool force) {
             var response = await Call("load", force);
             if (!response.result.IsSuccess) return new(response.result);
             var rows = new List<NativeAchievement>();
@@ -33,17 +34,17 @@ namespace RiseOn.Achievement.Cloud {
                     completed = (bool?)item["completed"], percent = (double?)item["percent"], fresh = (bool?)item["fresh"], source = "PlayGames"
                 });
                 return new(response.result, rows.AsReadOnly());
-            } catch (Exception error) { return new(new(CloudCode.NativeFailure, "Load", AuthPlatform.Android, error.Message, "PlayGames.Payload", error: error)); }
+            } catch (Exception error) { return new(CloudResults.Of(CloudCode.NativeFailure, "Load", error.Message, "PlayGames.Payload", exception: error)); }
         }
-        public async Task<CloudResult> Show() { return (await Call("show")).result; }
+        public async UniTask<Result<CloudCode>> Show() { return (await Call("show")).result; }
         public void Dispose() { }
         private sealed class Callback : AndroidJavaProxy {
             private readonly string operation;
-            private readonly TaskCompletionSource<(CloudResult, string)> completed;
-            internal Callback(string operation, TaskCompletionSource<(CloudResult, string)> completed) : base("com.riseon.achievementcloud.AchievementBridge$Callback") { this.operation = operation; this.completed = completed; }
+            private readonly UniTaskCompletionSource<(Result<CloudCode>, string)> completed;
+            internal Callback(string operation, UniTaskCompletionSource<(Result<CloudCode>, string)> completed) : base("com.riseon.achievementcloud.AchievementBridge$Callback") { this.operation = operation; this.completed = completed; }
             [UnityEngine.Scripting.Preserve]
             public void complete(string json, string domain, string code, string message) {
-                var result = domain == null ? new CloudResult(operation is "show" ? CloudCode.Closed : CloudCode.Success, operation, AuthPlatform.Android) : new CloudResult(code switch { "InvalidMapping" => CloudCode.InvalidMapping, "Busy" => CloudCode.Busy, "Canceled" or "16" => CloudCode.Canceled, _ => CloudCode.NativeFailure }, operation, AuthPlatform.Android, message, domain, code);
+                var result = domain == null ? CloudResults.Of(operation is "show" ? CloudCode.Closed : CloudCode.Success, operation) : CloudResults.Of(code switch { "InvalidMapping" => CloudCode.InvalidMapping, "Busy" => CloudCode.Busy, "Canceled" or "16" => CloudCode.Canceled, _ => CloudCode.NativeFailure }, operation, message, domain, code);
                 CloudThread.Post(() => completed.TrySetResult((result, json)));
             }
         }

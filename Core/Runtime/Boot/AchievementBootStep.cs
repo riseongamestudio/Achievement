@@ -20,7 +20,7 @@ namespace RiseOn.Achievement {
                 return UniTask.FromResult(BootResult.NotApplicable(problem, postcondition: true));
             }
             var result = AchievementSdk.Open();
-            return UniTask.FromResult(result.IsSuccess ? BootResult.Succeeded("Local achievements") : BootResult.Failed(new BootFailure("RiseOn.Achievement", result.Code.ToString(), "LoadLocal", "Achievements could not be opened", result.ToString(), Array.Empty<BootAction>(), exception: result.Data?.Error)));
+            return UniTask.FromResult(result.IsSuccess ? BootResult.Succeeded("Local achievements") : BootResult.Failed(new BootFailure("RiseOn.Achievement", result.Code.ToString(), "LoadLocal", "Achievements could not be opened", result.ToString(), Array.Empty<BootAction>(), exception: result.Error.Exception)));
         }
     }
 }

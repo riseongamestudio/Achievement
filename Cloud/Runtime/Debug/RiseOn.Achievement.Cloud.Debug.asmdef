@@ -2,6 +2,8 @@
   "name": "RiseOn.Achievement.Cloud.Debug",
   "rootNamespace": "RiseOn.Achievement.Cloud.Debug",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Achievement.Cloud",
     "RiseOn.Debug",
     "RiseOn.Debug.Tools"

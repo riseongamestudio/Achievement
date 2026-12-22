@@ -19,7 +19,7 @@ namespace RiseOn.Achievement {
                 }
                 label.schedule.Execute(() => {
                     var snapshot = AchievementSdk.Load(); var entry = snapshot.Entries.FirstOrDefault(x => x.Key.Id == key.Id);
-                    label.text = entry == null ? key.Name + ": " + snapshot.Result : $"{key.Name}: {entry.Steps}/{key.Target}, completed {entry.Completed}, visible {entry.Visible}";
+                    label.text = entry == null ? key.Name + ": " + snapshot : $"{key.Name}: {entry.Steps}/{key.Target}, completed {entry.Completed}, visible {entry.Visible}";
                 }).Every(250);
             }
             return view;

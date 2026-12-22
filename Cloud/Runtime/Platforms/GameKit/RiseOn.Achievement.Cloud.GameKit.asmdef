@@ -2,6 +2,8 @@
   "name": "RiseOn.Achievement.Cloud.GameKit",
   "rootNamespace": "RiseOn.Achievement.Cloud.GameKit",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Achievement.Cloud",
     "RiseOn.Auth",
     "Apple.GameKit",

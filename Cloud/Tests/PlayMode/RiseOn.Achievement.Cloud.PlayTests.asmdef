@@ -2,6 +2,8 @@
   "name": "RiseOn.Achievement.Cloud.PlayTests",
   "rootNamespace": "RiseOn.Achievement.Cloud.PlayTests",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Achievement.Cloud",
     "RiseOn.Achievement",
     "RiseOn.Auth",

@@ -25,7 +25,7 @@ namespace RiseOn.Achievement.Tests {
             Assert.That(simulation.Busy, Is.False);
             Assert.That(simulation.Status, Does.Contain("Open the Data fixture explicitly"));
             Assert.That(repaints, Is.Zero);
-            Assert.That(after.Result.Code, Is.EqualTo(before.Result.Code));
+            Assert.That(after.Code, Is.EqualTo(before.Code));
             Assert.That(after.Version, Is.EqualTo(before.Version));
         }
 

@@ -1,7 +1,8 @@
 ﻿using System;
+using RiseOn.Core;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
 using LitMotion;
 using LitMotion.Editor;
@@ -26,7 +27,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
         private static readonly List<CloudSimulation> instances = new();
         private GameObject host;
         private PanelSettings panel;
-        private TaskCompletionSource<CloudResult> showing;
+        private UniTaskCompletionSource<Result<CloudCode>> showing;
         private MotionHandle fade;
         private bool closing;
         static CloudSimulation() {
@@ -40,27 +41,27 @@ namespace RiseOn.Achievement.Cloud.Editor {
         }
 
         internal CloudSimulation() { instances.Add(this); }
-        public Task<CloudResult> Report(CloudMapping mapping, long steps, bool banner) {
+        public UniTask<Result<CloudCode>> Report(CloudMapping mapping, long steps, bool banner) {
             var fixture = CloudSimulationSettings.instance; var platform = AuthSdk.State.Platform; var owner = CloudIdentity.Read().owner;
-            if (fixture.outcome is CloudScenario.Offline or CloudScenario.Quota) return Task.FromResult(new CloudResult(CloudCode.NativeFailure, "Report", platform, "Editor-only simulated service failure.", "EditorSimulation", fixture.outcome.ToString()));
+            if (fixture.outcome is CloudScenario.Offline or CloudScenario.Quota) return UniTask.FromResult(CloudResults.Of(CloudCode.NativeFailure, "Report", "Editor-only simulated service failure.", "EditorSimulation", fixture.outcome.ToString()));
             var id = mapping.Id(platform); var row = fixture.rows.FirstOrDefault(value => value.owner == owner && value.id == id);
             if (row == null) { row = new SimulationRow { owner = owner, id = id }; fixture.rows.Add(row); }
             row.steps = Math.Max(row.steps, steps); fixture.Store();
-            return Task.FromResult(fixture.outcome is CloudScenario.LostAcknowledgment ? new CloudResult(CloudCode.NativeFailure, "Report", platform, "Remote fixture accepted the total; its acknowledgment was lost.", "EditorSimulation", "LostAcknowledgment") : new CloudResult(CloudCode.Success, "Report", platform));
+            return UniTask.FromResult(fixture.outcome is CloudScenario.LostAcknowledgment ? CloudResults.Of(CloudCode.NativeFailure, "Report", "Remote fixture accepted the total; its acknowledgment was lost.", "EditorSimulation", "LostAcknowledgment") : CloudResults.Of(CloudCode.Success, "Report"));
         }
-        public Task<NativeLoad> Load(bool force) {
+        public UniTask<NativeLoad> Load(bool force) {
             var fixture = CloudSimulationSettings.instance; var platform = AuthSdk.State.Platform;
-            if (fixture.outcome is CloudScenario.Offline or CloudScenario.Quota) return Task.FromResult(new NativeLoad(new(CloudCode.NativeFailure, "Load", platform, "Editor-only simulated service failure.", "EditorSimulation", fixture.outcome.ToString())));
+            if (fixture.outcome is CloudScenario.Offline or CloudScenario.Quota) return UniTask.FromResult(new NativeLoad(CloudResults.Of(CloudCode.NativeFailure, "Load", "Editor-only simulated service failure.", "EditorSimulation", fixture.outcome.ToString())));
             var owner = CloudIdentity.Read().owner;
             var rows = (CloudBinding.Mappings ?? Array.Empty<CloudMapping>()).Select(mapping => {
                 var row = fixture.rows.FirstOrDefault(value => value.owner == owner && value.id == mapping.Id(platform));
                 return new NativeAchievement { id = mapping.Id(platform), name = "Simulated achievement", source = "EditorSimulation", fresh = true, steps = platform switch { AuthPlatform.Android => row?.steps, AuthPlatform.IOS => null, _ => throw new ArgumentOutOfRangeException(nameof(platform), platform, "Unsupported achievement platform.") }, percent = row == null ? null : CloudReceipt.Percent(Math.Min(row.steps, mapping.target), mapping.target), completed = row == null ? null : row.steps >= mapping.target };
             }).ToArray();
-            return Task.FromResult(new NativeLoad(new(CloudCode.Success, "Load", platform), rows));
+            return UniTask.FromResult(new NativeLoad(CloudResults.Of(CloudCode.Success, "Load"), rows));
         }
-        public Task<CloudResult> Show() {
-            if (!Application.isPlaying) return Task.FromResult(new CloudResult(CloudCode.NotReady, "Show", detail: "Enter Play Mode to open the UIDocument simulation."));
-            if (showing != null || instances.Any(value => value != this && value.showing != null)) return Task.FromResult(new CloudResult(CloudCode.Busy, "Show"));
+        public UniTask<Result<CloudCode>> Show() {
+            if (!Application.isPlaying) return UniTask.FromResult(CloudResults.Of(CloudCode.NotReady, "Show", message: "Enter Play Mode to open the UIDocument simulation."));
+            if (showing != null || instances.Any(value => value != this && value.showing != null)) return UniTask.FromResult(CloudResults.Of(CloudCode.Busy, "Show"));
             showing = new(); closing = false;
             host = new GameObject("Achievement.Cloud simulation (Editor only)"); host.SetActive(false); UnityEngine.Object.DontDestroyOnLoad(host);
             panel = ScriptableObject.CreateInstance<PanelSettings>(); panel.sortingOrder = CloudSimulationSettings.instance.sortingOrder;
@@ -75,17 +76,17 @@ namespace RiseOn.Achievement.Cloud.Editor {
             root.Add(new Button(() => {
                 if (closing) return;
                 closing = true; root.SetEnabled(false); if (fade.IsActive()) fade.Cancel();
-                fade = LMotion.Create(root.resolvedStyle.opacity, 0f, .2f).WithScheduler(EditorMotionScheduler.Update).WithOnComplete(() => Finish(new(CloudCode.Closed, "Show", AuthSdk.State.Platform))).Bind(value => root.style.opacity = value);
+                fade = LMotion.Create(root.resolvedStyle.opacity, 0f, .2f).WithScheduler(EditorMotionScheduler.Update).WithOnComplete(() => Finish(CloudResults.Of(CloudCode.Closed, "Show"))).Bind(value => root.style.opacity = value);
             }) { text = "Close" });
             root.style.opacity = 0;
             fade = LMotion.Create(0f, 1f, .2f).WithScheduler(EditorMotionScheduler.Update).Bind(value => root.style.opacity = value);
             return showing.Task;
         }
-        private void Finish(CloudResult result) {
+        private void Finish(Result<CloudCode> result) {
             if (fade.IsActive()) fade.Cancel(); if (host != null) Destroy(host); if (panel != null) Destroy(panel); host = null; panel = null;
             var completion = showing; showing = null; completion?.TrySetResult(result);
             static void Destroy(UnityEngine.Object value) { if (Application.isPlaying) UnityEngine.Object.Destroy(value); else UnityEngine.Object.DestroyImmediate(value); }
         }
-        public void Dispose() { Finish(new(CloudCode.Stopped, "Show")); instances.Remove(this); }
+        public void Dispose() { Finish(CloudResults.Of(CloudCode.Stopped, "Show")); instances.Remove(this); }
     }
 }

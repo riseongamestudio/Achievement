@@ -1,7 +1,8 @@
 ﻿using System;
+using RiseOn.Core;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using Apple.Core;
 using Apple.Core.Runtime;
 using Apple.GameKit;
@@ -12,22 +13,22 @@ namespace RiseOn.Achievement.Cloud.GameKit {
         private static bool showing;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Register() { AchievementCloudSdk.gameKitPlatform = () => new GameKitCloud(); showing = false; }
-        private static CloudResult Error(Exception error, string operation) {
-            if (error is GameKitException native) return new(CloudCode.NativeFailure, operation, AuthPlatform.IOS, native.NSError.LocalizedDescription, native.NSError.Domain, native.NSError.Code.ToString(), error);
-            return new(CloudCode.NativeFailure, operation, AuthPlatform.IOS, error.Message, error.GetType().FullName, error: error);
+        private static Result<CloudCode> Error(Exception error, string operation) {
+            if (error is GameKitException native) return CloudResults.Of(CloudCode.NativeFailure, operation, native.NSError.LocalizedDescription, native.NSError.Domain, native.NSError.Code.ToString(), error);
+            return CloudResults.Of(CloudCode.NativeFailure, operation, error.Message, error.GetType().FullName, exception: error);
         }
-        public async Task<CloudResult> Report(CloudMapping mapping, long steps, bool banner) {
+        public async UniTask<Result<CloudCode>> Report(CloudMapping mapping, long steps, bool banner) {
             try {
                 using var achievement = GKAchievement.Init(mapping.ios);
                 achievement.PercentComplete = CloudReceipt.Percent(steps, mapping.target); achievement.ShowCompletionBanner = banner;
                 using var values = new NSMutableArray<GKAchievement>(new[] { achievement });
                 await GKAchievement.Report(values);
-                return new(CloudCode.Success, "Report", AuthPlatform.IOS);
+                return CloudResults.Of(CloudCode.Success, "Report");
             } catch (Exception error) { return Error(error, "Report"); }
         }
-        public async Task<NativeLoad> Load(bool force) {
+        public async UniTask<NativeLoad> Load(bool force) {
             var rows = new Dictionary<string, NativeAchievement>(StringComparer.Ordinal);
-            CloudResult definitionError = null, stateError = null;
+            Result<CloudCode> definitionError = null, stateError = null;
             try {
                 using var descriptions = await GKAchievementDescription.LoadAchievementDescriptions();
                 if (descriptions != null) foreach (var description in descriptions) {
@@ -51,15 +52,15 @@ namespace RiseOn.Achievement.Cloud.GameKit {
                 }
             } catch (Exception error) { stateError = Error(error, "LoadStates"); }
             foreach (var row in rows.Values) { row.definitionError = definitionError; row.stateError = stateError; }
-            return new(definitionError ?? stateError ?? new(CloudCode.Success, "Load", AuthPlatform.IOS), rows.Values.ToArray());
+            return new(definitionError ?? stateError ?? CloudResults.Of(CloudCode.Success, "Load"), rows.Values.ToArray());
         }
-        public async Task<CloudResult> Show() {
-            if (showing) return new(CloudCode.Busy, "Show", AuthPlatform.IOS, "The achievements UI is already open.");
+        public async UniTask<Result<CloudCode>> Show() {
+            if (showing) return CloudResults.Of(CloudCode.Busy, "Show", "The achievements UI is already open.");
             showing = true;
             try {
                 using var controller = GKGameCenterViewController.InitWithState(GKGameCenterViewControllerState.Achievements);
                 await controller.Present();
-                return new(CloudCode.Closed, "Show", AuthPlatform.IOS);
+                return CloudResults.Of(CloudCode.Closed, "Show");
             } catch (Exception error) { return Error(error, "Show"); }
             finally { showing = false; }
         }

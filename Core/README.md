@@ -55,9 +55,9 @@ The integrator installs from the registry using configuration:
 
 ## Overview
 
-Game called `AchievementSdk.UnlockAsync(key)` or `IncrementAsync(progressKey, totalSteps)` .  `totalSteps` is **total reached**, within 0..target; Recalling the same or lower landmark is a no-op. `CommittedLocal` result confirms Data recorded locally. Cancel wait does not withdraw mutations received from the queue.
+Game called `AchievementSdk.UnlockAsync(key)` or `IncrementAsync(progressKey, totalSteps)` .  `totalSteps` is **total reached**, within 0..target; Recalling the same or lower landmark is a no-op. `CommittedLocal` result confirms Data recorded locally. Both return `UniTask<Result<AchievementCode>>` (`RiseOn.Core`) and wait for the boot step when called before it finishes. Canceling the token throws `OperationCanceledException`; it stops only the wait and does not withdraw a queued mutation.
 
-The game calls the API and disposes subscription on the main Unity thread. The game uses `Load()` to read definitions and status, uses `ObserveChanges()` to immediately receive the current snapshot and then receive each commit, including Data imports. Getter does not start automatically. Game checks `snapshot.Result` before drawing; corruption, I/O and schema errors are preserved via `Result.Data` .
+The game calls the API and disposes subscription on the main Unity thread. The game uses `Load()` to read definitions and status, uses `ObserveChanges()` to immediately receive the current snapshot and then receive each commit, including Data imports. Getter does not start automatically. Game checks `snapshot.IsSuccess` before drawing; corruption, I/O and schema errors are in `snapshot.Error` (the Data code is `Error.VendorCode`, domain `RiseOn.Data`).
 
 The game uses `entry.Visible`: hidden achievements without progress are hidden, if there are first steps, they are revealed. The game has a list UI, placeholder, gameplay rules, rewards and claims. Observer reports status, not reward request; The snapshot selected via Data import may be lower than the previous snapshot and is not automatically merged.
 
@@ -76,7 +76,7 @@ var progressed = await AchievementSdk.IncrementAsync(AchievementKeys.WinTen, 4);
 if (!progressed.IsSuccess) UnityEngine.Debug.LogError(progressed);
 
 var subscription = AchievementSdk.ObserveChanges(change => {
-    if (!change.Snapshot.Result.IsSuccess) return;
+    if (!change.Snapshot.IsSuccess) return;
     foreach (var entry in change.Snapshot.Entries) {
         // Draw the committed state. Rewards belong to gameplay.
     }

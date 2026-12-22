@@ -14,9 +14,9 @@ namespace RiseOn.Achievement.Cloud {
             if (token.IsCancellationRequested) return UniTask.FromResult(BootResult.Canceled("Achievement.Cloud boot canceled."));
             if (UnityEngine.Application.isEditor && AchievementCloudSettings.Current == null) return UniTask.FromResult(BootResult.NotApplicable("Achievement.Cloud is not configured. Open Project Settings > RiseOn > Achievement > Cloud.", postcondition: true));
             var result = AchievementCloudSdk.Open();
-            if (result.Code is CloudCode.Unsupported) return UniTask.FromResult(BootResult.NotApplicable(result.Detail, true));
+            if (result.Code is CloudCode.Unsupported) return UniTask.FromResult(BootResult.NotApplicable(result.Error.Message, true));
             if (result.Code is CloudCode.NotReady) return UniTask.FromResult(BootResult.Degraded("Local achievements remain available; platform sync is not set up in this build.", true));
-            if (!result.IsSuccess) return UniTask.FromResult(BootResult.Failed(new BootFailure("RiseOn.Achievement.Cloud", result.Code.ToString(), "Bind", "Platform achievements could not be prepared", result.ToString(), Array.Empty<BootAction>(), exception: result.Error)));
+            if (!result.IsSuccess) return UniTask.FromResult(BootResult.Failed(new BootFailure("RiseOn.Achievement.Cloud", result.Code.ToString(), "Bind", "Platform achievements could not be prepared", result.ToString(), Array.Empty<BootAction>(), exception: result.Error.Exception)));
             return UniTask.FromResult(AuthSdk.State.Status is AuthStatus.SignedIn ? BootResult.Succeeded("Achievement.Cloud") : BootResult.Degraded("Local achievements remain available.", true));
         }
     }

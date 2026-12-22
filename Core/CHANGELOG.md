@@ -4,6 +4,9 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- **Breaking:** `AchievementResult` -> `RiseOn.Core.Result<AchievementCode>`; `AchievementSnapshot.Result` -> `Code`, `IsSuccess` and `ResultError Error`; Data failures carry the Data code in `Error.VendorCode`.
+- **Breaking:** `UnlockAsync` and `IncrementAsync` return `UniTask`, wait for the boot step, and canceling the token throws `OperationCanceledException`.
+- `AchievementSdk.IsReady` is new.
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - Move the Achievement simulation controls into a collapsed foldout at the bottom of Project Settings and remove the separate simulation menu and window.
 - The menu opens Achievement directly, or as "Local" beside "Cloud".

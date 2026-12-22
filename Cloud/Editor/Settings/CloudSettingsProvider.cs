@@ -84,10 +84,10 @@ namespace RiseOn.Achievement.Cloud.Editor {
                         if (order != fixture.sortingOrder) { Undo.RecordObject(fixture, "Change simulation sorting order"); fixture.sortingOrder = order; fixture.Store(); }
                         if (GUILayout.Button("Open Auth simulation")) SettingsService.OpenProjectSettings("Project/RiseOn/Auth");
                         if (GUILayout.Button("Open local fixture")) SettingsService.OpenProjectSettings("Project/RiseOn/Achievement");
-                        if (GUILayout.Button("Retry pending")) RunAsync(this, async () => (await AchievementCloudSdk.RetryPendingAsync()).Result);
-                        if (GUILayout.Button("Load platform data")) RunAsync(this, async () => (await AchievementCloudSdk.LoadAsync(true)).Result);
-                        if (GUILayout.Button("Show achievements")) RunAsync(this, () => AchievementCloudSdk.ShowAsync());
-                        EditorGUILayout.HelpBox(AchievementCloudSdk.Diagnostics?.Result.ToString() ?? "Boot the disposable Editor fixture to inspect pending progress.", MessageType.Info);
+                        if (GUILayout.Button("Retry pending")) RunAsync(this, async () => (await AchievementCloudSdk.RetryPendingAsync()).ToString());
+                        if (GUILayout.Button("Load platform data")) RunAsync(this, async () => (await AchievementCloudSdk.LoadAsync(true)).ToString());
+                        if (GUILayout.Button("Show achievements")) RunAsync(this, async () => (await AchievementCloudSdk.ShowAsync()).ToString());
+                        EditorGUILayout.HelpBox(AchievementCloudSdk.Diagnostics?.ToString() ?? "Boot the disposable Editor fixture to inspect pending progress.", MessageType.Info);
                     }
                 }
                 if (tree.ApplyChanges()) Changed(settings);
@@ -95,7 +95,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = previous;
             static void Changed(UnityEngine.Object settings) { EditorUtility.SetDirty(settings); DeferredSave.Request(settings); }
             static void Run(CloudSettingsProvider context, Action action) { try { action(); context.message = null; } catch (Exception error) { context.message = error.Message; } }
-            static async void RunAsync(CloudSettingsProvider context, Func<System.Threading.Tasks.Task<CloudResult>> action) { try { context.message = (await action()).ToString(); } catch (Exception error) { context.message = error.Message; } }
+            static async void RunAsync(CloudSettingsProvider context, Func<Cysharp.Threading.Tasks.UniTask<string>> action) { try { context.message = await action(); } catch (Exception error) { context.message = error.Message; } }
         }
     }
 }

@@ -14,21 +14,22 @@ namespace RiseOn.Achievement.Cloud {
         private static Action<AuthState> auth;
         internal static Func<ICloudPlatform> editorPlatform;
         internal static Func<ICloudPlatform> gameKitPlatform;
-        internal static CloudRetryResult Diagnostics => session?.Last;
+        internal static CloudRetryState Diagnostics => session?.Last;
+        public static bool IsReady => session != null;
         private static bool unsupportedReported;
         private static bool notSetUp;
         private static bool notSetUpReported;
         internal static bool Supported => Application.platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer or RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor;
-        private static CloudResult Unavailable(string operation) { return new(notSetUp ? CloudCode.NotReady : Supported ? CloudCode.NotInitialized : CloudCode.Unsupported, operation, detail: notSetUp ? "Platform achievements are not set up in this build; local progress is retained for later sync." : Supported ? "Run AchievementCloudSdk.Boot first." : "Achievement.Cloud supports Android, iOS, and Editor simulation; local achievements remain available."); }
+        private static Result<CloudCode> Unavailable(string operation) { return CloudResults.Of(notSetUp ? CloudCode.NotReady : Supported ? CloudCode.NotInitialized : CloudCode.Unsupported, operation, message: notSetUp ? "Platform achievements are not set up in this build; local progress is retained for later sync." : Supported ? "Run AchievementCloudSdk.Boot first." : "Achievement.Cloud supports Android, iOS, and Editor simulation; local achievements remain available."); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset() { unsupportedReported = false; notSetUpReported = false; Shutdown(); CloudBinding.Clear(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Capture() { CloudThread.Capture(); }
-        internal static CloudResult Open() {
+        internal static Result<CloudCode> Open() {
             CloudThread.Capture(); Shutdown();
             if (!Supported) {
                 var result = Unavailable("Boot");
-                if (!unsupportedReported) { unsupportedReported = true; UnityEngine.Debug.LogError(result.Detail); }
+                if (!unsupportedReported) { unsupportedReported = true; UnityEngine.Debug.LogError(result.Error.Message); }
                 return result;
             }
             var settings = AchievementCloudSettings.Current;
@@ -40,8 +41,8 @@ namespace RiseOn.Achievement.Cloud {
                 }
                 return Unavailable("Boot");
             }
-            if (CloudBinding.StateKey == null || CloudBinding.Mappings == null || settings == null || settings.fingerprint != CloudBinding.Fingerprint) return new(CloudCode.InvalidMapping, "Boot", detail: "Create and Apply Achievement.Cloud bindings.");
-            var snapshot = AchievementSdk.Load(); if (!snapshot.Result.IsSuccess) return new(CloudCode.DataFailure, "Boot", detail: snapshot.Result.ToString());
+            if (CloudBinding.StateKey == null || CloudBinding.Mappings == null || settings == null || settings.fingerprint != CloudBinding.Fingerprint) return CloudResults.Of(CloudCode.InvalidMapping, "Boot", message: "Create and Apply Achievement.Cloud bindings.");
+            var snapshot = AchievementSdk.Load(); if (!snapshot.IsSuccess) return CloudResults.Of(CloudCode.DataFailure, "Boot", message: snapshot.ToString());
             try {
                 session = new(CreatePlatform(), CloudBinding.StateKey, CloudBinding.Mappings, CloudBinding.Banner, CloudIdentity.Read, Validate);
                 local = AchievementSdk.ObserveChanges(_ => session?.Trigger());
@@ -49,8 +50,8 @@ namespace RiseOn.Achievement.Cloud {
                 AuthSdk.StateChanged += auth; session.Trigger();
                 Application.focusChanged += Focus; Application.quitting += Shutdown;
                 _ = AwaitBoot(session, BootstrapSdk.WhenReady());
-                return new(CloudCode.Success, "Boot", AuthSdk.State.Platform);
-            } catch (Exception error) { Shutdown(); return new(CloudCode.InvalidMapping, "Boot", detail: error.Message, error: error); }
+                return CloudResults.Of(CloudCode.Success, "Boot");
+            } catch (Exception error) { Shutdown(); return CloudResults.Of(CloudCode.InvalidMapping, "Boot", message: error.Message, exception: error); }
             static ICloudPlatform CreatePlatform() {
                 switch (Application.platform) {
                     case RuntimePlatform.WindowsEditor: case RuntimePlatform.OSXEditor: case RuntimePlatform.LinuxEditor: return editorPlatform?.Invoke() ?? throw new InvalidOperationException("The Achievement.Cloud Editor simulation is unavailable.");
@@ -65,14 +66,32 @@ namespace RiseOn.Achievement.Cloud {
                 }
             }
             static async Task AwaitBoot(CloudSession target, UniTask completed) { try { await completed; target.Ready(); } catch (OperationCanceledException) { } catch (Exception error) { UnityEngine.Debug.LogException(error); } }
-            static async Task<CloudResult> Validate(long generation) {
+            static async Task<Result<CloudCode>> Validate(long generation) {
                 var result = await AuthSdk.ValidateSessionAsync(generation);
-                return result.IsSuccess ? new(CloudCode.Success, "ValidateSession", result.Value.Platform) : new(CloudCode.StaleSession, "ValidateSession", AuthSdk.State.Platform, result.Error.Message, result.Error.VendorDomain, result.Error.VendorCode);
+                return result.IsSuccess ? CloudResults.Of(CloudCode.Success, "ValidateSession") : CloudResults.Of(CloudCode.StaleSession, "ValidateSession", result.Error.Message, result.Error.VendorDomain, result.Error.VendorCode);
             }
         }
-        public static Task<CloudRetryResult> RetryPendingAsync(CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudRetryResult(new(CloudCode.Canceled, "Retry"))) : session == null ? Task.FromResult(new CloudRetryResult(Unavailable("Retry"))) : CloudThread.Wait(session.Retry(), token, () => new CloudRetryResult(new(CloudCode.Canceled, "Retry")))); }
-        public static Task<CloudLoadResult> LoadAsync(bool forceReload = false, CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudLoadResult(new(CloudCode.Canceled, "Load"))) : session == null ? Task.FromResult(new CloudLoadResult(Unavailable("Load"))) : CloudThread.Wait(session.Load(forceReload), token, () => new CloudLoadResult(new(CloudCode.Canceled, "Load")))); }
-        public static Task<CloudResult> ShowAsync(CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudResult(CloudCode.Canceled, "Show")) : session == null ? Task.FromResult(Unavailable("Show")) : CloudThread.Wait(PlannedLeave.During(session.Show()), token, () => new CloudResult(CloudCode.Canceled, "Show"))); }
+        /// <summary>Sends progress the platform has not acknowledged yet. Read <see cref="CloudRetryState.Keys"/> for each achievement.</summary>
+        public static async UniTask<CloudRetryState> RetryPendingAsync(CancellationToken token = default) {
+            await WaitForBootAsync(token);
+            return session == null ? new(Unavailable(nameof(RetryPendingAsync))) : await CloudThread.Wait(session.Retry(), token);
+        }
+        public static async UniTask<CloudLoadState> LoadAsync(bool forceReload = false, CancellationToken token = default) {
+            await WaitForBootAsync(token);
+            return session == null ? new(Unavailable(nameof(LoadAsync))) : await CloudThread.Wait(session.Load(forceReload), token);
+        }
+        public static async UniTask<Result<CloudCode>> ShowAsync(CancellationToken token = default) {
+            await WaitForBootAsync(token);
+            return session == null ? Unavailable(nameof(ShowAsync)) : await CloudThread.Wait(PlannedLeave.During(session.Show()), token);
+        }
+        // A call made before the pack is open waits for its boot step.
+        private static async UniTask WaitForBootAsync(CancellationToken token) {
+            await UniTask.SwitchToMainThread(token);
+            token.ThrowIfCancellationRequested();
+            if (session != null || Boot.Result != null) return;
+            try { await Boot.WhenReady(token); }
+            catch (InvalidOperationException) { } // The running boot has no Achievement.Cloud step.
+        }
         private static void Focus(bool focused) { if (focused) session?.Trigger(); }
         internal static bool HasPlatformMapping(AchievementCloudSettings settings, AuthPlatform platform) {
             return settings != null && settings.mappings.Exists(row => platform switch {

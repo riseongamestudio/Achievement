@@ -1,4 +1,6 @@
 using System;
+using Cysharp.Threading.Tasks;
+using RiseOn.Core;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -35,7 +37,7 @@ namespace RiseOn.Achievement.Tests {
 
         [Test]
         public void GettersDoNotBoot() {
-            Assert.AreEqual(AchievementCode.NotInitialized, AchievementSdk.Load().Result.Code);
+            Assert.AreEqual(AchievementCode.NotInitialized, AchievementSdk.Load().Code);
             Assert.Throws<InvalidOperationException>(() => AchievementSdk.ObserveChanges(_ => { }));
         }
 
@@ -47,7 +49,7 @@ namespace RiseOn.Achievement.Tests {
             Assert.IsTrue(snapshot.Entries.Single(x => x.Key == win).Visible);
             Assert.IsFalse(snapshot.Entries.Single(x => x.Key == ten).Visible);
             Assert.IsTrue(snapshot.Entries.All(x => x.Steps is 0 && !x.Completed));
-            Assert.AreEqual(DataCode.Loaded, snapshot.Result.Data.Code);
+            Assert.AreEqual(AchievementCode.Loaded, snapshot.Code);
         }
 
         [UnityTest]
@@ -83,7 +85,7 @@ namespace RiseOn.Achievement.Tests {
         public IEnumerator QueueSerializesAbsoluteTotals() { return Run(async () => {
             AchievementSdk.Open(); var seen = new List<long>();
             using var observer = AchievementSdk.ObserveChanges(change => seen.Add(change.Snapshot.Entries.Single(x => x.Key == ten).Steps));
-            var pending = new[] { AchievementSdk.IncrementAsync(ten, 5), AchievementSdk.IncrementAsync(ten, 2), AchievementSdk.IncrementAsync(ten, 10), AchievementSdk.IncrementAsync(ten, 7), AchievementSdk.UnlockAsync(win) };
+            var pending = new[] { AchievementSdk.IncrementAsync(ten, 5).AsTask(), AchievementSdk.IncrementAsync(ten, 2).AsTask(), AchievementSdk.IncrementAsync(ten, 10).AsTask(), AchievementSdk.IncrementAsync(ten, 7).AsTask(), AchievementSdk.UnlockAsync(win).AsTask() };
             var results = await Task.WhenAll(pending);
             Assert.IsTrue(results.All(x => x.IsSuccess));
             CollectionAssert.AreEqual(new long[] { 0, 5, 10, 10 }, seen);
@@ -92,14 +94,14 @@ namespace RiseOn.Achievement.Tests {
 
         [UnityTest]
         public IEnumerator ObserverCanEnqueueWithoutOvertakingExistingWrites() { return Run(async () => {
-            AchievementSdk.Open(); Task<AchievementResult> reentrant = null;
+            AchievementSdk.Open(); Task<Result<AchievementCode>> reentrant = null;
             var seen = new List<long>();
             using var observer = AchievementSdk.ObserveChanges(change => {
                 var steps = change.Snapshot.Entries.Single(x => x.Key == ten).Steps; seen.Add(steps);
-                if (steps is 2) reentrant = AchievementSdk.IncrementAsync(ten, 8);
+                if (steps is 2) reentrant = AchievementSdk.IncrementAsync(ten, 8).AsTask();
             });
-            var first = AchievementSdk.IncrementAsync(ten, 2);
-            var second = AchievementSdk.IncrementAsync(ten, 5);
+            var first = AchievementSdk.IncrementAsync(ten, 2).AsTask();
+            var second = AchievementSdk.IncrementAsync(ten, 5).AsTask();
             await Task.WhenAll(first, second); Assert.IsNotNull(reentrant); await reentrant;
             CollectionAssert.AreEqual(new long[] { 0, 2, 5, 8 }, seen);
         }); }
@@ -108,13 +110,13 @@ namespace RiseOn.Achievement.Tests {
         public IEnumerator CancelWaiterKeepsAcceptedCommitAndMainThread() { return Run(async () => {
             AchievementSdk.Open(); var thread = Thread.CurrentThread.ManagedThreadId;
             using var canceledBefore = new CancellationTokenSource(); canceledBefore.Cancel();
-            Assert.AreEqual(AchievementCode.Canceled, (await AchievementSdk.UnlockAsync(win, canceledBefore.Token)).Code);
+            try { await AchievementSdk.UnlockAsync(win, canceledBefore.Token); Assert.Fail("The call must be canceled."); } catch (OperationCanceledException) { }
             Assert.IsFalse(AchievementSdk.Load().Entries.Single(x => x.Key == win).Completed);
             using var canceled = new CancellationTokenSource();
             var pending = AchievementSdk.IncrementAsync(ten, 6, canceled.Token);
             await Task.Run(() => canceled.Cancel());
-            var result = await pending;
-            Assert.IsTrue(result.Code is AchievementCode.Canceled or AchievementCode.CommittedLocal);
+            try { Assert.AreEqual(AchievementCode.CommittedLocal, (await pending).Code); }
+            catch (OperationCanceledException) { }
             await AchievementSdk.IncrementAsync(ten, 6);
             Assert.AreEqual(thread, Thread.CurrentThread.ManagedThreadId);
             Assert.AreEqual(6, AchievementSdk.Load().Entries.Single(x => x.Key == ten).Steps);
@@ -201,7 +203,7 @@ namespace RiseOn.Achievement.Tests {
             using (var locked = new FileStream(Primary, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) {
                 Assert.IsFalse((await save.ReopenAsync()).IsSuccess);
                 var failure = AchievementSdk.Open();
-                Assert.AreEqual(AchievementCode.DataFailure, failure.Code); Assert.AreEqual(DataCode.NotInitialized, failure.Data.Code);
+                Assert.AreEqual(AchievementCode.DataFailure, failure.Code); Assert.AreEqual(nameof(DataCode.NotInitialized), failure.Error.VendorCode);
             }
 #pragma warning restore RODA001
         }); }
@@ -219,7 +221,7 @@ namespace RiseOn.Achievement.Tests {
             Assert.IsTrue(AchievementSdk.Open().IsSuccess);
             var count = 0; using var observer = AchievementSdk.ObserveChanges(_ => count++);
             Assert.AreEqual(1, count); AchievementSdk.Shutdown();
-            Assert.AreEqual(AchievementCode.NotInitialized, AchievementSdk.Load().Result.Code);
+            Assert.AreEqual(AchievementCode.NotInitialized, AchievementSdk.Load().Code);
             observer.Dispose(); Assert.IsTrue(AchievementSdk.Open().IsSuccess); Assert.AreEqual(1, count);
         }
 
