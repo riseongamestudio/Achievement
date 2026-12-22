@@ -16,9 +16,10 @@ namespace RiseOn.Achievement.Editor {
         private Vector2 scroll;
         private bool pageDrawn;
         private bool reloading;
+        private readonly AchievementSimulation simulation;
         public override void OnActivate(string searchContext, UnityEngine.UIElements.VisualElement root) { reloading = false; AssemblyReloadEvents.beforeAssemblyReload += Reloading; }
         private void Reloading() { reloading = true; }
-        internal AchievementSettingsProvider() : base("Project/RiseOn/Achievement", SettingsScope.Project) { label = "Achievement"; }
+        internal AchievementSettingsProvider() : base("Project/RiseOn/Achievement", SettingsScope.Project) { label = "Achievement"; simulation = new AchievementSimulation(Repaint); }
         [SettingsProvider] private static SettingsProvider Create() { return new AchievementSettingsProvider(); }
         [MenuItem("RiseOn/Achievement/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"); }
         internal static void CreateAsset() {
@@ -93,10 +94,10 @@ namespace RiseOn.Achievement.Editor {
             using (var section = Section.Foldout("Achievement.Boot", "Boot", "Add AchievementSdk.Boot to the boot plan. It requires DataSdk.Boot.")) {
                 if (section.Open) { if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
             }
-            using (var section = Section.Foldout("Achievement.Simulation", "Simulation", "Uses the local Data Editor fixture. No Auth session or native service is required.")) {
-                if (section.Open) { if (GUILayout.Button("Open simulation")) AchievementSimulation.Open(); if (GUILayout.Button("Open Data")) SettingsService.OpenProjectSettings("Project/RiseOn/Data"); }
-            }
             if (tree.ApplyChanges()) Changed(settings);
+            using (var section = Section.Foldout("Achievement.Simulation", "Simulation", "Uses the local Data Editor fixture. No Auth session or native service is required.", open: false)) {
+                if (section.Open) simulation.Draw();
+            }
             EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = previousLabelWidth;
 
             static void Remove(AchievementSettingsProvider context, AchievementSettings settings, int index) {

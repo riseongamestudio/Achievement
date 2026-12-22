@@ -4,6 +4,8 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- Move the Achievement simulation controls into a collapsed foldout at the bottom of Project Settings and remove the separate simulation menu and window.
+
 ## [3.0.5] - 2026-12-20
 
 ### Added

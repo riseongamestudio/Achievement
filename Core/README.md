@@ -93,7 +93,7 @@ The person deleting the row views the list of usages and status before confirmin
 
 ## Tools
 
-Developer uses **RiseOn > Achievement > Simulation**, clicks **Open local fixture** and then tries to Unlock/Set total using the same local API. Fixture uses Data's Editor store at `Library/RiseOn/DataSimulation`; The **Reset Achievement fixture** button only resets the Achievement slot after confirmation. The person playing uses Debug's **Achievement / Inspect local achievements** panel.
+Open **Project Settings > RiseOn > Achievement** and expand **Simulation** at the bottom of the page. Click **Open local fixture**, then expand an achievement to **Unlock** it or **Set total** using the same local API. The fixture uses Data's Editor store at `Library/RiseOn/DataSimulation`; **Reset Achievement fixture** resets only the Achievement slot after confirmation. Simulation starts collapsed and opening the settings page does not open the fixture. While playing, use Debug's **Achievement / Inspect local achievements** panel.
 
 People who edit source/artifacts see Issues at the top of the page; build blocks catalogs that have not been applied or artifacts that have been modified. Importing, opening pages and building does not automatically generate code or edit configurations. Developers can narrow the settings down to 300–360 px, using Ctrl+Z and Alt+click foldout.
 
