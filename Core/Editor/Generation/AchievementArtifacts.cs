@@ -122,6 +122,10 @@ namespace RiseOn.Achievement.Editor {
         }
         private static bool Matches(string path, byte[] bytes) { return File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(bytes); }
     }
+    [UnityEditor.InitializeOnLoad]
+    internal static class AchievementPlayCheck {
+        static AchievementPlayCheck() { PlayCheck.Register("Achievement", "Project/RiseOn/Achievement", () => AchievementArtifacts.Issues().Where(x => x.Blocking).Select(x => x.Message)); }
+    }
     internal sealed class AchievementBuildGuard : IPreprocessBuildWithReport {
         public int callbackOrder => 0;
         public void OnPreprocessBuild(BuildReport report) { var issue = AchievementArtifacts.Issues().FirstOrDefault(x => x.Blocking); if (issue != null) throw new BuildFailedException(issue.Message); }
