@@ -34,7 +34,7 @@ Dev installs the dependencies in the table from the registry. Local checkout dev
 Developers from checkout added `Packages/manifest.json`:
 
 ```json
-"com.riseon.achievement": "file:D:/Unity/Projects/Achievement/Core"
+"com.riseon.achievement": "file:<checkout folder>/Achievement/Core"
 ```
 
 People who install from Git use `https://github.com/riseongamestudio/Achievement.git?path=/Core`. The integrator installs Odin separately.
