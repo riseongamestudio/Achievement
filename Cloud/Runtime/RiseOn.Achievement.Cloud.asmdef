@@ -2,6 +2,7 @@
   "name": "RiseOn.Achievement.Cloud",
   "rootNamespace": "RiseOn.Achievement.Cloud",
   "references": [
+    "UniTask",
     "RiseOn.Achievement",
     "RiseOn.Auth",
     "RiseOn.Data",

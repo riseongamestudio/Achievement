@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
 using RiseOn.Bootstrap;
 using RiseOn.Core;
@@ -45,7 +46,7 @@ namespace RiseOn.Achievement.Cloud {
                 local = AchievementSdk.ObserveChanges(_ => session?.Trigger());
                 auth = AuthSdk.ObserveState(_ => session?.Trigger());
                 Application.focusChanged += Focus; Application.quitting += Shutdown;
-                _ = AwaitBoot(session, BootstrapSdk.Completed);
+                _ = AwaitBoot(session, BootstrapSdk.WhenReady());
                 return new(CloudCode.Success, "Boot", AuthSdk.State.Platform);
             } catch (Exception error) { Shutdown(); return new(CloudCode.InvalidMapping, "Boot", detail: error.Message, error: error); }
             static ICloudPlatform CreatePlatform() {
@@ -61,7 +62,7 @@ namespace RiseOn.Achievement.Cloud {
                     default: return new UnsupportedCloud();
                 }
             }
-            static async Task AwaitBoot(CloudSession target, Task completed) { try { await completed; target.Ready(); } catch (OperationCanceledException) { } catch (Exception error) { UnityEngine.Debug.LogException(error); } }
+            static async Task AwaitBoot(CloudSession target, UniTask completed) { try { await completed; target.Ready(); } catch (OperationCanceledException) { } catch (Exception error) { UnityEngine.Debug.LogException(error); } }
             static async Task<CloudResult> Validate(long generation) {
                 var result = await AuthSdk.ValidateSessionAsync(generation);
                 return result.Succeeded ? new(CloudCode.Success, "ValidateSession", result.Value.Platform) : new(CloudCode.StaleSession, "ValidateSession", AuthSdk.State.Platform, result.Error.Message, result.Error.VendorDomain, result.Error.VendorCode);

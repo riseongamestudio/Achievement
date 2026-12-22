@@ -2,6 +2,7 @@
   "name": "RiseOn.Achievement",
   "rootNamespace": "RiseOn.Achievement",
   "references": [
+    "UniTask",
     "RiseOn.Data",
     "RiseOn.Bootstrap",
     "RiseOn.Core"
