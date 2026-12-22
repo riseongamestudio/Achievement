@@ -4,6 +4,8 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- The Cloud menu item is no longer separated from other packs by a line.
+
 ## [4.0.6] - 2026-12-20
 
 ### Added

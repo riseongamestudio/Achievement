@@ -21,7 +21,12 @@ namespace RiseOn.Achievement.Editor {
         private void Reloading() { reloading = true; }
         internal AchievementSettingsProvider() : base("Project/RiseOn/Achievement", SettingsScope.Project) { label = "Achievement"; simulation = new AchievementSimulation(Repaint); }
         [SettingsProvider] private static SettingsProvider Create() { return new AchievementSettingsProvider(); }
-        [MenuItem("RiseOn/Achievement/Settings")] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"); }
+#if RISEON_ACHIEVEMENT_CLOUD
+        [MenuItem("RiseOn/Achievement/Local", priority = 1000)]
+#else
+        [MenuItem("RiseOn/Achievement", priority = 1000)]
+#endif
+        internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement"); }
         internal static void CreateAsset() {
             if (AchievementSettings.Current != null) return;
             LocalAuthoringFiles.RequirePath(AchievementSettings.AssetPath, true);

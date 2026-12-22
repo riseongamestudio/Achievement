@@ -8,6 +8,13 @@
     "RiseOn.Core",
     "RiseOn.Core.Editor"
   ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.achievement.cloud",
+      "expression": "0.0.0",
+      "define": "RISEON_ACHIEVEMENT_CLOUD"
+    }
+  ],
   "includePlatforms": [
     "Editor"
   ],
