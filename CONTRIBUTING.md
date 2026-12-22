@@ -1,6 +1,6 @@
 #Contribute
 
-Authors and reviewers read [RiseOn rules at the pinned revision tool](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/CONTRIBUTING.md), check the sandbox, and log changes in Core/CHANGELOG.md before release.
+Authors and reviewers read [RiseOn rules at the pinned revision tool](https://github.com/riseongamestudio/upm/blob/422b91cb6ffd30371ef12b862f6ba5b99ddd7e7a/CONTRIBUTING.md), check the sandbox, and log changes in Core/CHANGELOG.md before release.
 
 Author keeps `.cs` UTF-8 BOM + CRLF, no last newline; comment in American English. The author limits the public API to game/generated code, uses Data as the only save location and keeps the GUID via rename. The Editor uses Utils Section, Undo, DeferredSave; import/open/build only checks for artifacts, does not regenerate code or modify the game.
 
