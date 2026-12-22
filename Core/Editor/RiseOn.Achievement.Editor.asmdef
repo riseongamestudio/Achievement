@@ -2,11 +2,19 @@
   "name": "RiseOn.Achievement.Editor",
   "rootNamespace": "RiseOn.Achievement.Editor",
   "references": [
+    "RiseOn.Bootstrap.Editor",
     "RiseOn.Achievement",
     "RiseOn.Data",
     "RiseOn.Bootstrap",
     "RiseOn.Core",
     "RiseOn.Core.Editor"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.achievement.cloud",
+      "expression": "0.0.0",
+      "define": "RISEON_ACHIEVEMENT_CLOUD"
+    }
   ],
   "includePlatforms": [
     "Editor"

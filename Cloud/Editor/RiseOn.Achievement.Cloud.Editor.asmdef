@@ -2,6 +2,7 @@
   "name": "RiseOn.Achievement.Cloud.Editor",
   "rootNamespace": "RiseOn.Achievement.Cloud.Editor",
   "references": [
+    "RiseOn.Bootstrap.Editor",
     "RiseOn.Achievement.Cloud",
     "RiseOn.Achievement",
     "RiseOn.Auth",

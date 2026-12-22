@@ -20,7 +20,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
         private string message;
         internal CloudSettingsProvider() : base("Project/RiseOn/Achievement/Cloud", SettingsScope.Project) { label = "Cloud"; }
         [SettingsProvider] private static SettingsProvider Create() { return new CloudSettingsProvider(); }
-        [MenuItem("RiseOn/Achievement/Cloud", priority = 100)] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement/Cloud"); }
+        [MenuItem("RiseOn/Achievement/Cloud", priority = 1001)] internal static void Open() { SettingsService.OpenProjectSettings("Project/RiseOn/Achievement/Cloud"); }
         internal static void CreateAsset() { if (AchievementCloudSettings.Current != null) return; LocalAuthoringFiles.RequirePath(AchievementCloudSettings.AssetPath, true); Directory.CreateDirectory(Path.GetDirectoryName(AchievementCloudSettings.AssetPath)); AssetDatabase.Refresh(); LocalAuthoringFiles.RequirePath(AchievementCloudSettings.AssetPath, true); var settings = ScriptableObject.CreateInstance<AchievementCloudSettings>(); settings.appliedAuthoring = CloudArtifacts.Authoring(settings); AssetDatabase.CreateAsset(settings, AchievementCloudSettings.AssetPath); EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings); }
         public override void OnDeactivate() {
             AssemblyReloadEvents.beforeAssemblyReload -= Reloading;
@@ -40,6 +40,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             DebugModule.DrawIssues();
             if (message != null) EditorGUILayout.HelpBox(message, MessageType.Error);
             foreach (var issue in CloudArtifacts.Issues(EditorUserBuildSettings.activeBuildTarget)) issue.Draw();
+            RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(AchievementCloudSdk.Boot);
             DebugModule.Draw();
             var settings = AchievementCloudSettings.Current;
             if (settings != null) {
@@ -74,9 +75,6 @@ namespace RiseOn.Achievement.Cloud.Editor {
                         if (GUILayout.Button("Apply bindings")) Run(this, () => CloudArtifacts.Apply(settings));
                         if (GUILayout.Button("Open core catalog")) SettingsService.OpenProjectSettings("Project/RiseOn/Achievement");
                     }
-                }
-                using (var section = Section.Foldout("AchievementCloud.Boot", "Bootstrap", "Requires Achievement and Auth. Dispatch waits for BootstrapSdk.Completed.")) {
-                    if (section.Open) { if (GUILayout.Button("Configure startup")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
                 }
                 using (var section = Section.Foldout("AchievementCloud.Simulation", "Simulation", "Uses the Auth simulation session and Achievement/Data fixture. No separate fake authentication.")) {
                     if (section.Open) {
