@@ -59,6 +59,18 @@ Cloud keeps achievement identity in the local Achievement catalog, tracks owner 
 
 Apply the Achievement catalog and bindings, configure Auth and platform IDs, add `AchievementCloudSdk.Boot` to the boot plan, then call `AchievementSdk.UnlockAsync` or `IncrementAsync`.
 
+```csharp
+using RiseOn.Achievement.Cloud;
+using UnityEngine;
+
+public sealed class AchievementButton : MonoBehaviour {
+    public async void Open() {
+        var shown = await AchievementCloudSdk.ShowAsync(destroyCancellationToken);   // the platform achievement screen
+        if (!shown.IsSuccess) Debug.LogWarning(shown);
+    }
+}
+```
+
 ## Components
 
 The child READMEs cover generated bindings, catalog contracts, platform adapters, and persisted state.
