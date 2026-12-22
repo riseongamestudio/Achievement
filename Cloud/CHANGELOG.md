@@ -2,7 +2,7 @@
 
 Release documentation records the current behavior and migration facts for this version.
 
-## [Unreleased]
+## [5.0.0] - 2026-12-23
 
 - **Breaking:** `CloudResult` -> `RiseOn.Core.Result<CloudCode>`; `CloudKeyResult`, `CloudRetryResult`, `CloudLoadResult` -> `CloudKeyState`, `CloudRetryState`, `CloudLoadState` with `Code`, `IsSuccess` and `ResultError Error` instead of `Result`. The platform is no longer part of an outcome. `CloudAchievement.DefinitionError`, `StateError` and `ImageError` are `Result<CloudCode>`.
 - **Breaking:** `RetryPendingAsync`, `LoadAsync` and `ShowAsync` return `UniTask`, wait for the boot step, and canceling the token throws `OperationCanceledException`.

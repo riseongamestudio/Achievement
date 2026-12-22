@@ -2,7 +2,7 @@
 
 Release documentation records the current behavior and migration facts for this version.
 
-## [Unreleased]
+## [4.0.0] - 2026-12-23
 
 - Settings: achievements are reordered by dragging, the key is edited in the row's title, and the rename, apply, discard and undo buttons are below the Definitions section.
 - **Breaking:** `AchievementSdk.ObserveChanges(observer)` -> the `AchievementSdk.Changed` event. It works before boot and does not replay the current state: read `AchievementSdk.Load()` first.

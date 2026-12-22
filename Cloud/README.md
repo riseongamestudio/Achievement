@@ -41,7 +41,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.achievement.cloud": "4.0.6"
+    "com.riseon.achievement.cloud": "5.0.0"
   }
 }
 ```
