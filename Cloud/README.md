@@ -14,21 +14,42 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 
 ## Requirements
 
-- Unity 6000.7.0f1.
-- Licensed [Odin Inspector](https://odininspector.com).
-- Achievement 3.0.5, Auth 5.0.5, Bootstrap 6.0.11, Core 8.0.21, Play Games 2.3.0, LitMotion 2.0.2, and Newtonsoft JSON 3.2.2.
-- Apple GameKit and Core packages are required only for iOS builds.
+| Dependency | Installation | Purpose |
+|---|---|---|
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.achievement` | Automatic, RiseOn registry | Achievement catalog and progress |
+| `com.riseon.auth` | Automatic, RiseOn registry | Signed-in player |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
+| `com.riseon.core` | Automatic, RiseOn registry | Settings pages |
+| `com.google.play.games` | Automatic, OpenUPM registry | Google Play Games on Android |
+| `com.annulusgames.lit-motion` | Automatic, OpenUPM registry | Animation |
+| `com.unity.nuget.newtonsoft-json` | Automatic, Unity registry | JSON |
+
+Apple GameKit and Apple Core packages are needed only for iOS builds.
 
 ## Installation
 
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
+
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.achievement.cloud":"4.0.6"}}
+{
+  "scopedRegistries": [
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
+  ],
+  "dependencies": {
+    "com.riseon.achievement.cloud": "4.0.6"
+  }
+}
 ```
 <!-- /riseon:self-install -->
 
-Git: `https://github.com/riseongamestudio/Achievement.git?path=/Cloud`  
-Local: `"com.riseon.achievement.cloud": "file:D:/path/to/Achievement/Cloud"`.
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Achievement.git?path=/Cloud`. Keep the registries above: the dependencies come from them.
+
+Local: set the dependency to a `file:` path, `"com.riseon.achievement.cloud": "file:D:/path/to/Achievement/Cloud"`. Keep the registries above: the dependencies come from them.
 
 ## Overview
 
@@ -52,15 +73,15 @@ MIT. See [LICENSE.md](LICENSE.md).
 
 ## Before Google Play Games is set up
 
-See [Auth setup states](https://github.com/riseongamestudio/Auth/blob/v3.1.0/README.md#before-google-play-games-is-set-up). Keep the default manifest the Google plugin creates. With no platform IDs or constant links, Tester and Marketing builds warn once and keep achievements local. Final and ordinary Unity builds remain strict. Started, partial, stale, or invalid mappings block every request. iOS uses the same identifier states while Apple SDK and entitlement checks remain mandatory. Local achievement progress is retained for later synchronization; cloud Boot completes as Degraded when platform sync is absent.
+See [Auth setup states](https://github.com/riseongamestudio/Auth/blob/main/README.md#before-google-play-games-is-set-up). Keep the default manifest the Google plugin creates. With no platform IDs or constant links, Tester and Marketing builds warn once and keep achievements local. Final and ordinary Unity builds remain strict. Started, partial, stale, or invalid mappings block every request. iOS uses the same identifier states while Apple SDK and entitlement checks remain mandatory. Local achievement progress is retained for later synchronization; cloud Boot completes as Degraded when platform sync is absent.
 
 ## Optional Debug commands
 
-Install `com.riseon.debug` in `[5.0.0,6.0.0)` to enable the Achievement.Cloud panel in Editor or `DEBUG_TOOLS` builds. Debug 3.x/4.x and 6.x are unsupported. Final builds exclude the optional bridge.
+Install `com.riseon.debug` to enable the Achievement.Cloud panel in Editor or `DEBUG_TOOLS` builds. Final builds exclude the optional bridge.
 
 ## Headless authoring
 
-Core 8.0.21 exposes typed project-local authoring actions with empty `{}` input:
+Core exposes typed project-local authoring actions with empty `{}` input:
 
 - `achievement.cloud.settings.create` creates official settings when absent; existing settings are retained.
 - `achievement.cloud.catalog.validate` validates the current authored draft and output ownership without writing.

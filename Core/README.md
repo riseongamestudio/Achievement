@@ -15,43 +15,40 @@ For Unity programmers: `com.riseon.achievement` manages local achievements, save
 - [License](#license)
 
 ## Requirements
-Dev installs dependencies according to the table; UPM resolve version in package.json. Dev installs Odin separately before using the pack.
 
-| Package or tool | Minimum version | How to have | Dev used for |
-|---|---|---|---|
-| Unity | 6000.7.0f1 | Unity Hub | Run Editor and Player |
-| Odin Inspector | Unity 6000.3 Support Version | Asset Store, manual | Open Settings and enable gate assembly `ODIN_INSPECTOR_4_1` |
-|  `com.riseon.data` | 5.0.11 | UPM, RiseOn registry | Save snapshots, backups, imports and local metadata |
-|  `com.riseon.bootstrap` | 6.0.11 | UPM, RiseOn registry | Register the initialization step and boot results |
-|   `com.riseon.debug` , options | >=5.0.0 <6.0.0 | UPM, installed separately | Command/panel in Editor or DEBUG_TOOLS; not needed for main API |
-| `com.riseon.core` | 8.0.21 | UPM, registry RiseOn | Use settings controls and DeferredSave |
-|  `com.riseon.serialization` | 5.0.13 | UPM, RiseOn registry | Select type and configuration to be serialized |
-|  `com.unity.nuget.newtonsoft-json` | 3.2.2 | UPM, Unity Registry | Read and write JSON snapshots |
-
-Dev installs the dependencies in the table from the registry. Local checkout developers can override with `file:` in their own test project.
+| Dependency | Installation | Purpose |
+|---|---|---|
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.data` | Automatic, RiseOn registry | Saves progress and backups |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
+| `com.riseon.core` | Automatic, RiseOn registry | Settings controls and deferred save |
+| `com.riseon.serialization` | Automatic, RiseOn registry | Condition and type settings |
+| `com.unity.nuget.newtonsoft-json` | Automatic, Unity registry | JSON |
+| `com.riseon.debug` | Optional, add it yourself | Debug commands and panel in the Editor or with `DEBUG_TOOLS` |
 
 ## Installation
-Developers from checkout added `Packages/manifest.json`:
 
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
+
+<!-- riseon:self-install -->
 ```json
-"com.riseon.achievement": "file:<checkout folder>/Achievement/Core"
-```
-
-People who install from Git use `https://github.com/riseongamestudio/Achievement.git?path=/Core`. The integrator installs Odin separately.
-
-The integrator installs from the registry using configuration:
-
-<!-- riseon:self-install --> 
- ```json
 {
   "scopedRegistries": [
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
-    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.annulusgames"] }
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.cysharp", "com.annulusgames"] }
   ],
-  "dependencies": { "com.riseon.achievement": "3.0.5" }
+  "dependencies": {
+    "com.riseon.achievement": "3.0.5"
+  }
 }
-``` 
- <!-- /riseon:self-install --> 
+```
+<!-- /riseon:self-install -->
+
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Achievement.git?path=/Core`. Keep the registries above: the dependencies come from them.
+
+Local: set the dependency to a `file:` path, `"com.riseon.achievement": "file:D:/path/to/Achievement/Core"`. Keep the registries above: the dependencies come from them.
 
 ## Overview
 
@@ -135,13 +132,13 @@ The distributor reads [MIT](LICENSE.md).
 
 Maintainers use the shared `Core.CodeRename` to merge symbol-bound edits from Editor, Player, and conditional branches in one preview; Dev views Paths before Refactoring, creating new preview if source set or bytes have changed.
 
-Developers view **Debug commands** on the package's own settings page. Missing Debug has **Install**; wrong major with warning and **Install supported Debug** at the top of the page. Separate module supports `[5.0.0,6.0.0)`, no separate assets or settings page; execute command only when called.
+Developers view **Debug commands** on the package's own settings page. Missing Debug has **Install**; an unsupported version shows a warning and **Install supported Debug** at the top of the page. The separate module has no separate assets or settings page; execute command only when called.
 
 The maintainer runs `tools/test-debug-module.py` at the root repo with Unity/Odin/HiddenDesk, `--package Core --debug with` and `--package Core --debug without` to check for real Debug presence/absence. Add `--no-odin` in the new project to check the Requirements; Script checks Editor, Android/iOS and EditMode/PlayMode.
 
 ## Headless authoring
 
-Core 8.0.21 exposes typed project-local authoring actions with empty `{}` input:
+Core exposes typed project-local authoring actions with empty `{}` input:
 
 - `achievement.settings.create` creates official settings when absent; existing settings are retained.
 - `achievement.catalog.validate` validates the current authored draft and output ownership without writing.
