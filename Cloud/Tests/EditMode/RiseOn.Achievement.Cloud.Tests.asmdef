@@ -2,6 +2,7 @@
   "name": "RiseOn.Achievement.Cloud.Tests",
   "rootNamespace": "RiseOn.Achievement.Cloud.Tests",
   "references": [
+    "UniTask",
     "RiseOn.Achievement.Cloud",
     "RiseOn.Achievement.Cloud.Editor",
     "RiseOn.Achievement",
