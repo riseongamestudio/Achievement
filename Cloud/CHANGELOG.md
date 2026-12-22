@@ -4,6 +4,8 @@ Release documentation records the current behavior and migration facts for this 
 
 ## [Unreleased]
 
+- No App Open ad follows the achievement screen.
+
 ## [4.0.6] - 2026-12-20
 
 ### Added

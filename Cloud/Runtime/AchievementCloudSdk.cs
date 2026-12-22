@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using RiseOn.Auth;
 using RiseOn.Bootstrap;
+using RiseOn.Core;
 using UnityEngine;
 namespace RiseOn.Achievement.Cloud {
     public static partial class AchievementCloudSdk {
@@ -68,7 +69,7 @@ namespace RiseOn.Achievement.Cloud {
         }
         public static Task<CloudRetryResult> RetryPendingAsync(CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudRetryResult(new(CloudCode.Canceled, "Retry"))) : session == null ? Task.FromResult(new CloudRetryResult(Unavailable("Retry"))) : CloudThread.Wait(session.Retry(), token, () => new CloudRetryResult(new(CloudCode.Canceled, "Retry")))); }
         public static Task<CloudLoadResult> LoadAsync(bool forceReload = false, CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudLoadResult(new(CloudCode.Canceled, "Load"))) : session == null ? Task.FromResult(new CloudLoadResult(Unavailable("Load"))) : CloudThread.Wait(session.Load(forceReload), token, () => new CloudLoadResult(new(CloudCode.Canceled, "Load")))); }
-        public static Task<CloudResult> ShowAsync(CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudResult(CloudCode.Canceled, "Show")) : session == null ? Task.FromResult(Unavailable("Show")) : CloudThread.Wait(session.Show(), token, () => new CloudResult(CloudCode.Canceled, "Show"))); }
+        public static Task<CloudResult> ShowAsync(CancellationToken token = default) { return CloudThread.Call(() => token.IsCancellationRequested ? Task.FromResult(new CloudResult(CloudCode.Canceled, "Show")) : session == null ? Task.FromResult(Unavailable("Show")) : CloudThread.Wait(PlannedLeave.During(session.Show()), token, () => new CloudResult(CloudCode.Canceled, "Show"))); }
         private static void Focus(bool focused) { if (focused) session?.Trigger(); }
         internal static bool HasPlatformMapping(AchievementCloudSettings settings, AuthPlatform platform) {
             return settings != null && settings.mappings.Exists(row => platform switch {

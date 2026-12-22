@@ -5,7 +5,8 @@
     "RiseOn.Achievement",
     "RiseOn.Auth",
     "RiseOn.Data",
-    "RiseOn.Bootstrap"
+    "RiseOn.Bootstrap",
+    "RiseOn.Core"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR_4_1"
