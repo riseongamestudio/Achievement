@@ -2,6 +2,7 @@
   "name": "RiseOn.Achievement.Editor",
   "rootNamespace": "RiseOn.Achievement.Editor",
   "references": [
+    "RiseOn.Bootstrap.Editor",
     "RiseOn.Achievement",
     "RiseOn.Data",
     "RiseOn.Bootstrap",

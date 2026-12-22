@@ -53,6 +53,7 @@ namespace RiseOn.Achievement.Editor {
             DebugModule.DrawIssues();
             if (message != null) EditorGUILayout.HelpBox(message, MessageType.Info);
             foreach (var issue in AchievementArtifacts.Issues()) issue.Draw();
+            RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(AchievementSdk.Boot);
             DebugModule.Draw();
             if (settings == null) { EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = previousLabelWidth; return; }
             if (tree == null || drawn != settings) { tree?.Dispose(); drawn = settings; tree = PropertyTree.Create(settings); }
@@ -95,9 +96,6 @@ namespace RiseOn.Achievement.Editor {
                         preview = null;
                     });
                 }
-            }
-            using (var section = Section.Foldout("Achievement.Boot", "Boot", "Add AchievementSdk.Boot to the boot plan. It requires DataSdk.Boot.")) {
-                if (section.Open) { if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
             }
             if (tree.ApplyChanges()) Changed(settings);
             using (var section = Section.Foldout("Achievement.Simulation", "Simulation", "Uses the local Data Editor fixture. No Auth session or native service is required.", open: false)) {

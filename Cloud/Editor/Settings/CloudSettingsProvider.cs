@@ -40,6 +40,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             DebugModule.DrawIssues();
             if (message != null) EditorGUILayout.HelpBox(message, MessageType.Error);
             foreach (var issue in CloudArtifacts.Issues(EditorUserBuildSettings.activeBuildTarget)) issue.Draw();
+            RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(AchievementCloudSdk.Boot);
             DebugModule.Draw();
             var settings = AchievementCloudSettings.Current;
             if (settings != null) {
@@ -74,9 +75,6 @@ namespace RiseOn.Achievement.Cloud.Editor {
                         if (GUILayout.Button("Apply bindings")) Run(this, () => CloudArtifacts.Apply(settings));
                         if (GUILayout.Button("Open core catalog")) SettingsService.OpenProjectSettings("Project/RiseOn/Achievement");
                     }
-                }
-                using (var section = Section.Foldout("AchievementCloud.Boot", "Bootstrap", "Requires Achievement and Auth. Dispatch waits for BootstrapSdk.Completed.")) {
-                    if (section.Open) { if (GUILayout.Button("Configure startup")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
                 }
                 using (var section = Section.Foldout("AchievementCloud.Simulation", "Simulation", "Uses the Auth simulation session and Achievement/Data fixture. No separate fake authentication.")) {
                     if (section.Open) {
