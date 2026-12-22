@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
@@ -11,7 +11,6 @@ using UnityEngine.TestTools;
 
 namespace RiseOn.Achievement.FaultTests {
     public sealed class AchievementFaultTests {
-        // Run in a separate Unity process: Data retains failed writes for Flush diagnostics.
         [UnityTest]
         public IEnumerator WriteFailureRetainsCommittedProgress() {
             var task = Scenario(); while (!task.IsCompleted) yield return null;
@@ -39,6 +38,12 @@ namespace RiseOn.Achievement.FaultTests {
                 }
                 CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
 #pragma warning restore RODA001
+                // The same step works once the disk does.
+                Assert.IsTrue((await AchievementSdk.IncrementAsync(key, 8)).IsSuccess);
+                Assert.AreEqual(8, AchievementSdk.Load().Entries.Single().Steps);
+                // Flush reports the failed write once, then the save is healthy again.
+                Assert.AreEqual(DataCode.WriteFailed, (await DataSdk.FlushAsync()).Code);
+                Assert.IsTrue((await DataSdk.FlushAsync()).IsSuccess);
                 AchievementSdk.Shutdown();
             }
         }

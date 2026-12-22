@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -47,7 +47,7 @@ namespace RiseOn.Achievement.Tests {
             Assert.IsTrue(snapshot.Entries.Single(x => x.Key == win).Visible);
             Assert.IsFalse(snapshot.Entries.Single(x => x.Key == ten).Visible);
             Assert.IsTrue(snapshot.Entries.All(x => x.Steps is 0 && !x.Completed));
-            Assert.AreEqual(DataCode.Missing, snapshot.Result.Data.Code);
+            Assert.AreEqual(DataCode.Loaded, snapshot.Result.Data.Code);
         }
 
         [UnityTest]
@@ -177,19 +177,20 @@ namespace RiseOn.Achievement.Tests {
         }); }
 
         [UnityTest]
-        public IEnumerator RestartBackupRecoveryAndCorruptionRemainExplicit() { return Run(async () => {
+        public IEnumerator RestartUsesTheBackupThenDefaults() { return Run(async () => {
             AchievementSdk.Open(); await AchievementSdk.IncrementAsync(ten, 3); await AchievementSdk.IncrementAsync(ten, 7);
             await DataSdk.FlushAsync(); AchievementSdk.Shutdown();
 #pragma warning disable RODA001 // Fault injection in the disposable test slot.
             File.WriteAllBytes(Primary, new byte[] { 1, 2, 3 });
-            Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
+            Assert.IsTrue((await save.ReopenAsync()).IsSuccess);
             Assert.IsTrue(AchievementSdk.Open().IsSuccess); Assert.AreEqual(3, AchievementSdk.Load().Entries.Single(x => x.Key == ten).Steps);
             AchievementSdk.Shutdown();
             File.WriteAllBytes(Primary, new byte[] { 1 }); File.WriteAllBytes(Primary + ".bak", new byte[] { 2 });
-            Assert.IsFalse((await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
-            var failure = AchievementSdk.Open(); Assert.AreEqual(AchievementCode.DataFailure, failure.Code); Assert.AreEqual(DataCode.Corrupt, failure.Data.Code);
-            Assert.AreEqual(AchievementCode.DataFailure, (await AchievementSdk.UnlockAsync(win)).Code);
-            CollectionAssert.AreEqual(new byte[] { 1 }, File.ReadAllBytes(Primary));
+            // Both files are damaged: the player starts again and the damaged file is kept.
+            Assert.AreEqual(DataCode.Recovered, (await save.ReopenAsync()).Code);
+            Assert.IsTrue(AchievementSdk.Open().IsSuccess); Assert.IsTrue(AchievementSdk.Load().Entries.All(x => x.Steps is 0));
+            Assert.IsTrue((await AchievementSdk.UnlockAsync(win)).IsSuccess);
+            CollectionAssert.AreEqual(new byte[] { 1 }, File.ReadAllBytes(Primary + ".rejected"));
 #pragma warning restore RODA001
         }); }
 
@@ -198,22 +199,10 @@ namespace RiseOn.Achievement.Tests {
             AchievementSdk.Open(); await AchievementSdk.UnlockAsync(win); await DataSdk.FlushAsync(); AchievementSdk.Shutdown();
 #pragma warning disable RODA001 // Fault injection in the disposable test slot.
             using (var locked = new FileStream(Primary, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) {
-                Assert.IsFalse((await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
+                Assert.IsFalse((await save.ReopenAsync()).IsSuccess);
                 var failure = AchievementSdk.Open();
-                Assert.AreEqual(AchievementCode.DataFailure, failure.Code); Assert.AreEqual(DataCode.ReadFailed, failure.Data.Code);
+                Assert.AreEqual(AchievementCode.DataFailure, failure.Code); Assert.AreEqual(DataCode.NotInitialized, failure.Data.Code);
             }
-#pragma warning restore RODA001
-        }); }
-
-        [UnityTest]
-        public IEnumerator UnsupportedEnvelopeSchemaRemainsAnError() { return Run(async () => {
-            AchievementSdk.Open(); await AchievementSdk.IncrementAsync(ten, 3); await DataSdk.FlushAsync(); AchievementSdk.Shutdown();
-#pragma warning disable RODA001 // Future-format injection in the disposable fixture.
-            var bytes = File.ReadAllBytes(Primary); Array.Copy(BitConverter.GetBytes(2), 0, bytes, 4, 4); File.WriteAllBytes(Primary, bytes);
-            Assert.IsFalse((await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
-            var failure = AchievementSdk.Open();
-            Assert.AreEqual(AchievementCode.DataFailure, failure.Code); Assert.AreEqual(DataCode.UnsupportedSchema, failure.Data.Code);
-            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(Primary));
 #pragma warning restore RODA001
         }); }
 

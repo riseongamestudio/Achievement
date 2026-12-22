@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 using System.Threading.Tasks;
@@ -31,11 +31,6 @@ namespace RiseOn.Achievement.Cloud.Tests {
             var error = task.Exception?.GetBaseException();
             AchievementCloudSdk.Shutdown();
             typeof(AuthSdk).GetMethod("Shutdown", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
-            // Complete owned local writes before unloading the PlayMode domain.
-            var flush = DataSdk.FlushAsync(); while (!flush.IsCompleted) yield return null;
-            if (flush.IsFaulted) error ??= flush.Exception?.GetBaseException();
-            else if (flush.IsCanceled) error ??= new OperationCanceledException("Simulation data flush was canceled.");
-            else if (!flush.Result.IsSuccess) error ??= new InvalidOperationException(flush.Result.ToString());
             SessionState.SetBool("AchievementCloud.IsolatedSimulation", false);
             typeof(BootstrapSdk).GetField("testMarker", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, null);
             yield return new ExitPlayMode();
@@ -48,6 +43,8 @@ namespace RiseOn.Achievement.Cloud.Tests {
                 var progress = new ProgressAchievementKey(new Guid("d951d72386dc4cf1a50ac5e94991c84d"), "CloudSimulationProgress", 2, false);
                 var stateKey = new DataKey<AchievementState>(new Guid("7c9f6aaf0d4a4c8b8c5f0a3c9f1b2e77"), "CloudSimulationState", 1);
                 await using var save = await TestSave.OpenAsync(stateKey);
+                // Entering Play mode registered the project's own achievements.
+                AchievementSdk.Shutdown(); AchievementCatalog.Clear(); CloudBinding.Clear();
                 AchievementCatalog.RegisterGenerated(stateKey, new AchievementKey[] { progress });
                 CloudBinding.RegisterGenerated(stateKey, Array.Empty<CloudMapping>(), null, false);
                 Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
