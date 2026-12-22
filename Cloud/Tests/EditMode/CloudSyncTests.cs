@@ -1,4 +1,4 @@
-#pragma warning disable RODA001 // Deletes only this suite's GUID-scoped disposable Editor fixture.
+﻿#pragma warning disable RODA001 // Deletes only this suite's GUID-scoped disposable Editor fixture.
 using Cysharp.Threading.Tasks;
 using System;
 using RiseOn.Core;
