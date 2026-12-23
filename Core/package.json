@@ -1,6 +1,6 @@
 {
   "name": "com.riseon.achievement",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "displayName": "RiseOn Achievement",
   "description": "Typed local achievements committed through RiseOn Data.",
   "unity": "6000.7",
@@ -9,8 +9,8 @@
   },
   "dependencies": {
     "com.cysharp.unitask": "2.5.11",
-    "com.riseon.data": "6.0.0",
-    "com.riseon.bootstrap": "7.0.0",
+    "com.riseon.data": "7.0.0",
+    "com.riseon.bootstrap": "9.0.0",
     "com.riseon.core": "8.1.0",
     "com.riseon.serialization": "5.1.0",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
@@ -20,7 +20,7 @@
     "url": "https://github.com/riseongamestudio/Achievement.git",
     "directory": "Core"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement/4.0.0/Core/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement/5.0.0/Core/README.md",
   "keywords": [
     "achievement",
     "progression",

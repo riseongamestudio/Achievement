@@ -8,7 +8,7 @@ namespace RiseOn.Achievement {
         internal AchievementBootStep() { }
         internal enum Stage { LoadLocal }
         public override BootStepSettings CreateDefaults() {
-            var settings = new BootStepSettings(); settings.Stages.Add(new BootStageSettings("LoadLocal", "Loading achievements")); settings.Actions.Clear(); return settings;
+            var settings = new BootStepSettings { Options = new BootFailureOptions() }; settings.Stages.Add(new BootStageSettings("LoadLocal", "Loading achievements")); return settings;
         }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(DataSdk.Boot); declaration.Stages<Stage>(); }
         public override UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
@@ -20,7 +20,7 @@ namespace RiseOn.Achievement {
                 return UniTask.FromResult(BootResult.NotApplicable(problem, postcondition: true));
             }
             var result = AchievementSdk.Open();
-            return UniTask.FromResult(result.IsSuccess ? BootResult.Succeeded("Local achievements") : BootResult.Failed(new BootFailure("RiseOn.Achievement", result.Code.ToString(), "LoadLocal", "Achievements could not be opened", result.ToString(), Array.Empty<BootAction>(), exception: result.Error.Exception)));
+            return UniTask.FromResult(result.IsSuccess ? BootResult.Succeeded("Local achievements") : BootResult.Failed(new BootFailure("RiseOn.Achievement", result.Code.ToString(), "LoadLocal", "Achievements could not be opened", result.ToString(), false, exception: result.Error.Exception)));
         }
     }
 }

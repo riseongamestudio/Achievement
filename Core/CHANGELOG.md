@@ -2,6 +2,10 @@
 
 Release documentation records the current behavior and migration facts for this version.
 
+## [5.0.0] - 2026-12-23
+
+- **Breaking:** needs RiseOn.Bootstrap 9. What happens when the step fails is now chosen in the step's own settings on the Bootstrap page. The default is to continue, as before.
+
 ## [4.0.0] - 2026-12-23
 
 - Settings: achievements are reordered by dragging, the key is edited in the row's title, and the rename, apply, discard and undo buttons are below the Definitions section.
