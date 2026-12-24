@@ -83,7 +83,13 @@ namespace RiseOn.Achievement.Cloud {
         }
         public static async UniTask<Result<CloudCode>> ShowAsync(CancellationToken token = default) {
             await WaitForBootAsync(token);
-            return session == null ? Unavailable(nameof(ShowAsync)) : await CloudThread.Wait(PlannedLeave.During(session.Show()), token);
+            return session == null ? Unavailable(nameof(ShowAsync)) : await CloudThread.Wait(Show(), token);
+
+            // The mark stays until the screen closed, also when the caller stops waiting.
+            static async Task<Result<CloudCode>> Show() {
+                using var leave = PlannedLeave.Begin();
+                return await session.Show();
+            }
         }
         // A call made before the pack is open waits for its boot step.
         private static async UniTask WaitForBootAsync(CancellationToken token) {

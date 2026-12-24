@@ -1,6 +1,6 @@
 {
   "name": "com.riseon.achievement.cloud",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "displayName": "RiseOn Achievement.Cloud",
   "description": "Committed local achievements synchronized to Play Games and Game Center.",
   "unity": "6000.7",
@@ -22,7 +22,7 @@
     "url": "https://github.com/riseongamestudio/Achievement.git",
     "directory": "Cloud"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement.cloud/6.0.0/Cloud/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement.cloud/6.0.1/Cloud/README.md",
   "keywords": [
     "achievement",
     "cloud",
