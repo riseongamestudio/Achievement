@@ -30,7 +30,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
             typeof(AchievementCatalog).GetMethod("Clear", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
             save = await TestSave.OpenAsync(state);
             AchievementCatalog.RegisterGenerated(state, new AchievementKey[] { key });
-            Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
+            Assert.IsTrue(AchievementSdk.Open().IsSuccess); // The boot step opens nothing in a project without Achievement settings.
             identity = new(true, AuthPlatform.Android, 1, "test-owner-a"); platform = new(); session = NewSession();
         }); }
         [UnityTearDown] public IEnumerator Teardown() { return Run(async () => { foreach (var current in sessions) current.Dispose(); sessions.Clear(); if (save != null) await save.DisposeAsync(); save = null; }); }

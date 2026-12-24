@@ -20,7 +20,7 @@ namespace RiseOn.Achievement.PlayTests {
                 var progress = new ProgressAchievementKey(Guid.NewGuid(), "TenVictories", 10, true);
                 await using var save = await TestSave.OpenAsync(state);
                 AchievementCatalog.RegisterGenerated(state, new AchievementKey[] { progress });
-                Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
+                Assert.IsTrue(AchievementSdk.Open().IsSuccess);
                 var thread = Thread.CurrentThread.ManagedThreadId; var changes = 0;
                 Action<AchievementChange> count = _ => { Assert.AreEqual(thread, Thread.CurrentThread.ManagedThreadId); changes++; };
                 AchievementSdk.Changed += count;
@@ -30,8 +30,8 @@ namespace RiseOn.Achievement.PlayTests {
                 Assert.IsTrue((await DataSdk.ImportAsync(state, 1, encoded.Value, DataSdk.Load(state).Version, "SelectedSnapshot")).IsSuccess);
                 Assert.AreEqual(2, changes); Assert.AreEqual(2, AchievementSdk.Load().Entries.Single().Steps);
                 AchievementSdk.Shutdown();
-                Assert.IsTrue((await DataSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
-                Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, CancellationToken.None)).AllowsDependents);
+                Assert.IsTrue((await save.ReopenAsync()).IsSuccess);
+                Assert.IsTrue(AchievementSdk.Open().IsSuccess);
                 Assert.AreEqual(2, AchievementSdk.Load().Entries.Single().Steps);
                 AchievementSdk.Shutdown();
                 AchievementSdk.Changed -= count;

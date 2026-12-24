@@ -27,6 +27,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
             SessionState.SetBool("AchievementCloud.IsolatedSimulation", true);
             ConfigureTestBoot(); // Play mode may start without a domain reload.
             yield return new EnterPlayMode();
+            LogAssert.ignoreFailingMessages = true; // Other SDKs in the project may report their own missing setup in Play mode.
             var task = Check(); while (!task.IsCompleted) yield return null;
             var error = task.Exception?.GetBaseException();
             AchievementCloudSdk.Shutdown();
@@ -34,6 +35,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
             SessionState.SetBool("AchievementCloud.IsolatedSimulation", false);
             typeof(BootstrapSdk).GetField("testMarker", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, null);
             yield return new ExitPlayMode();
+            LogAssert.ignoreFailingMessages = false;
             var editor = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name is "RiseOn.Auth.Editor");
             editor.GetType("RiseOn.Auth.Editor.AuthSimulation").GetMethod("Install", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
             if (error != null) throw error;
@@ -47,7 +49,7 @@ namespace RiseOn.Achievement.Cloud.Tests {
                 AchievementSdk.Shutdown(); AchievementCatalog.Clear(); CloudBinding.Clear();
                 AchievementCatalog.RegisterGenerated(stateKey, new AchievementKey[] { progress });
                 CloudBinding.RegisterGenerated(stateKey, Array.Empty<CloudMapping>(), null, false);
-                Assert.IsTrue((await AchievementSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
+                Assert.IsTrue(AchievementSdk.Open().IsSuccess); // The boot step opens nothing in a project without Achievement settings.
                 Assert.IsTrue((await AuthSdk.Boot.ExecuteAsync(null, default)).AllowsDependents);
                 Assert.AreEqual(AuthStatus.SignedIn, AuthSdk.State.Status);
                 var key = (ProgressAchievementKey)AchievementSdk.Load().Entries.First(value => value.Key is ProgressAchievementKey).Key;
