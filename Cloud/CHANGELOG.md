@@ -2,6 +2,10 @@
 
 Release documentation records the current behavior and migration facts for this version.
 
+## [6.0.2] - 2026-12-24
+
+- Fixed: a game with RiseOn.Core 9 could get an older Auth pack that does not compile with it. This version needs RiseOn.Auth 8.0.0.
+
 ## [6.0.1] - 2026-12-24
 
 - Fixed: the player's way back from the achievements screen could count as a new visit and show an App Open ad. The pack now marks the screen before it opens.
