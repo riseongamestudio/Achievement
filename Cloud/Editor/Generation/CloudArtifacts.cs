@@ -118,7 +118,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             foreach (var group in settings.mappings.Select(row => Constant(row).value).Where(value => !string.IsNullOrWhiteSpace(value)).GroupBy(value => value, StringComparer.Ordinal).Where(group => group.Count() > 1)) issues.Add(new(BuildTarget.Android, true, "Android mappings share a platform ID: " + group.Key, "Edit mappings", CloudSettingsProvider.Open));
             foreach (var group in settings.mappings.Where(row => !string.IsNullOrWhiteSpace(row.iosId)).GroupBy(row => row.iosId, StringComparer.Ordinal).Where(group => group.Count() > 1)) issues.Add(new(BuildTarget.iOS, true, "iOS mappings share a platform ID: " + group.Key, "Edit mappings", CloudSettingsProvider.Open));
             return issues.Where(issue => issue.Target is BuildTarget.NoTarget || issue.Target == target).ToList();
-            static bool Matches(string path, byte[] expected) { return File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(expected); }
+            static bool Matches(string path, byte[] expected) { return GeneratedText.Matches(path, expected); }
         }
         internal static void Apply(AchievementCloudSettings settings) {
             var generated = Generate(settings);

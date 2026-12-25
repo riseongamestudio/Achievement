@@ -93,11 +93,11 @@ namespace RiseOn.Achievement.Editor {
             }
         }
         internal static void RequireOwnedFile(string path, byte[] expected) {
-            if (File.Exists(path) && !File.ReadAllBytes(path).SequenceEqual(expected)) throw new InvalidOperationException("Generated Achievement source or assembly has unowned edits. Restore it through the editor.");
+            if (File.Exists(path) && !GeneratedText.Matches(path, expected)) throw new InvalidOperationException("Generated Achievement source or assembly has unowned edits. Restore it through the editor.");
         }
         static bool Current(AchievementSettings settings, byte[] generated) => !EditorUtility.IsDirty(settings) && !AchievementArtifacts.HasPending(settings)
             && settings.definitions.All(row => row.appliedSymbol == row.symbol && row.appliedTarget == row.target && row.appliedSchema == row.schema)
-            && File.Exists(SourcePath) && File.ReadAllBytes(SourcePath).SequenceEqual(generated) && File.Exists(AssemblyPath) && File.ReadAllBytes(AssemblyPath).SequenceEqual(AchievementArtifacts.AssemblyContent);
+            && GeneratedText.Matches(SourcePath, generated) && GeneratedText.Matches(AssemblyPath, AchievementArtifacts.AssemblyContent);
         public List<FileChange> Readback(List<FileChange> changes) => LocalAuthoringFiles.Readback(changes);
     }
 }

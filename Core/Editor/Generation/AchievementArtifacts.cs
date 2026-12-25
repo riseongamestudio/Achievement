@@ -35,7 +35,7 @@ namespace RiseOn.Achievement.Editor {
             Exception failure = null; byte[] bytes = null;
             try { bytes = Generate(settings); } catch (Exception error) { failure = error; }
             if (failure != null) { yield return new SettingsIssue(BuildTarget.NoTarget, true, failure.Message, "Edit definitions", AchievementSettingsProvider.Open); yield break; }
-            if (settings.definitions.Any(x => x.appliedSymbol != x.symbol || x.appliedTarget != x.target || x.appliedSchema != x.schema) || !Matches(SourcePath, bytes) || !Matches(AssemblyPath, assemblyBytes)) yield return new SettingsIssue(BuildTarget.NoTarget, true, "Achievement artifacts are stale. Preview renames, Refactor, then Apply.", "Open Achievement", AchievementSettingsProvider.Open);
+            if (settings.definitions.Any(x => x.appliedSymbol != x.symbol || x.appliedTarget != x.target || x.appliedSchema != x.schema) || !GeneratedText.Matches(SourcePath, bytes) || !GeneratedText.Matches(AssemblyPath, assemblyBytes)) yield return new SettingsIssue(BuildTarget.NoTarget, true, "Achievement artifacts are stale. Preview renames, Refactor, then Apply.", "Open Achievement", AchievementSettingsProvider.Open);
         }
         internal static byte[] AssemblyContent => (byte[])assemblyBytes.Clone();
         internal static byte[] Generate(AchievementSettings settings) => Generate(settings.stateGuid, settings.definitions);
@@ -87,7 +87,7 @@ namespace RiseOn.Achievement.Editor {
                     try {
                         var path = outputs[i].Item1;
                         if (originals[i] == null) File.Delete(path);
-                        else if (!Matches(path, originals[i])) File.WriteAllBytes(path, originals[i]);
+                        else if (!Same(path, originals[i])) File.WriteAllBytes(path, originals[i]);
                         File.Delete(path + ".staged");
                     } catch (Exception restore) { failures.Add(new IOException("Restore failed: " + outputs[i].Item1, restore)); }
                 }
@@ -114,13 +114,13 @@ namespace RiseOn.Achievement.Editor {
                 Write(settings);
             } catch (Exception failure) {
                 var failures = new List<Exception> { failure };
-                foreach (var file in originals) { try { if (!Matches(file.Key, file.Value)) File.WriteAllBytes(file.Key, file.Value); } catch (Exception restore) { failures.Add(new IOException("Restore failed: " + file.Key, restore)); } }
+                foreach (var file in originals) { try { if (!Same(file.Key, file.Value)) File.WriteAllBytes(file.Key, file.Value); } catch (Exception restore) { failures.Add(new IOException("Restore failed: " + file.Key, restore)); } }
                 EditorJsonUtility.FromJsonOverwrite(snapshot, settings); EditorUtility.SetDirty(settings); DeferredSave.Request(settings);
                 if (failures.Count > 1) throw new AggregateException("Refactor failed. Review files that could not be restored.", failures);
                 throw;
             }
         }
-        private static bool Matches(string path, byte[] bytes) { return File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(bytes); }
+        private static bool Same(string path, byte[] bytes) { return File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(bytes); }
     }
     [UnityEditor.InitializeOnLoad]
     internal static class AchievementPlayCheck {

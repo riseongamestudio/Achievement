@@ -90,7 +90,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
         }
         internal static bool ValidFingerprint(string value) { try { return value != null && Convert.FromBase64String(value).Length == 32 && Convert.ToBase64String(Convert.FromBase64String(value)) == value; } catch (FormatException) { return false; } }
         internal static void RequireOwnedFile(string path, byte[] expected) {
-            if (File.Exists(path) && !File.ReadAllBytes(path).SequenceEqual(expected)) throw new InvalidOperationException("Generated Achievement.Cloud source or assembly has unowned edits. Restore it through the editor.");
+            if (File.Exists(path) && !GeneratedText.Matches(path, expected)) throw new InvalidOperationException("Generated Achievement.Cloud source or assembly has unowned edits. Restore it through the editor.");
         }
         static void RequireAppliedCore() {
             var paths = AssetFindUtility.Paths("t:AchievementSettings").Distinct().ToArray();
@@ -101,8 +101,8 @@ namespace RiseOn.Achievement.Cloud.Editor {
             if (authoring.ToString(Formatting.None) != (string)serialized["appliedAuthoring"]) throw new InvalidOperationException("Apply the pending Core Achievement draft before applying Cloud bindings.");
         }
         static bool Current(AchievementCloudSettings settings, (byte[] source, byte[] assembly, string fingerprint) generated) => !EditorUtility.IsDirty(settings) && !CloudArtifacts.HasPending(settings)
-            && settings.fingerprint == generated.fingerprint && File.Exists(SourcePath) && File.ReadAllBytes(SourcePath).SequenceEqual(generated.source)
-            && File.Exists(AssemblyPath) && File.ReadAllBytes(AssemblyPath).SequenceEqual(generated.assembly);
+            && settings.fingerprint == generated.fingerprint && GeneratedText.Matches(SourcePath, generated.source)
+            && GeneratedText.Matches(AssemblyPath, generated.assembly);
         public List<FileChange> Readback(List<FileChange> changes) => LocalAuthoringFiles.Readback(changes);
     }
 }
