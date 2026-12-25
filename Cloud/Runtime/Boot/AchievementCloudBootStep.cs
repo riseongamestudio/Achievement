@@ -7,7 +7,7 @@ namespace RiseOn.Achievement.Cloud {
     public sealed class AchievementCloudBootStep : BootStep {
         internal AchievementCloudBootStep() { }
         internal enum Stage { Bind }
-        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings { Options = new BootFailureOptions() }; value.Stages.Add(new BootStageSettings("Bind", "Preparing platform achievements")); return value; }
+        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings { Options = new BootFailureOptions { Title = "Can't update achievements", Message = "Try again, or play now. They will be updated later.", ContinueFromAttempt = 1 } }; value.Stages.Add(new BootStageSettings("Bind", "Preparing platform achievements")); return value; }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(AchievementSdk.Boot); declaration.Requires(AuthSdk.Boot); declaration.Stages<Stage>(); }
         public override UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context?.Begin(Stage.Bind);

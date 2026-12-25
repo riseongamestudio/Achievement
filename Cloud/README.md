@@ -20,10 +20,9 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 | [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
 | `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
 | `com.riseon.achievement` | Automatic, RiseOn registry | Achievement catalog and progress |
-| `com.riseon.auth` | Automatic, RiseOn registry | Signed-in player |
+| `com.riseon.auth` | Automatic, RiseOn registry | Signed-in player. Brings Google Play Games on Android |
 | `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
 | `com.riseon.core` | Automatic, RiseOn registry | Settings pages |
-| `com.google.play.games` | Automatic, OpenUPM registry | Google Play Games on Android |
 | `com.annulusgames.lit-motion` | Automatic, OpenUPM registry | Animation |
 | `com.unity.nuget.newtonsoft-json` | Automatic, Unity registry | JSON |
 
@@ -41,7 +40,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.achievement.cloud": "6.0.2"
+    "com.riseon.achievement.cloud": "6.0.3"
   }
 }
 ```

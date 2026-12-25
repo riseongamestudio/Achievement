@@ -8,7 +8,7 @@ namespace RiseOn.Achievement {
         internal AchievementBootStep() { }
         internal enum Stage { LoadLocal }
         public override BootStepSettings CreateDefaults() {
-            var settings = new BootStepSettings { Options = new BootFailureOptions() }; settings.Stages.Add(new BootStageSettings("LoadLocal", "Loading achievements")); return settings;
+            var settings = new BootStepSettings { Options = new BootFailureOptions { Title = "Can't load achievements", Message = "Try again, or play now and see them later.", ContinueFromAttempt = 1 } }; settings.Stages.Add(new BootStageSettings("LoadLocal", "Loading achievements")); return settings;
         }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(DataSdk.Boot); declaration.Stages<Stage>(); }
         public override UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {

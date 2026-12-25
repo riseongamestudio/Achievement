@@ -60,7 +60,7 @@ namespace RiseOn.Achievement.Cloud {
             if (code is CloudCode.Success or CloudCode.NoChange or CloudCode.Closed) return Result<CloudCode>.Success(code);
             if (string.IsNullOrWhiteSpace(message)) message = code switch {
                 CloudCode.NotInitialized => "Achievement.Cloud is not open. Add AchievementCloudSdk.Boot to the boot plan and check BootstrapSdk.Report.",
-                CloudCode.NotAuthenticated => "No player is signed in. Call AuthSdk.ConnectAsync.",
+                CloudCode.NotAuthenticated => "No player is signed in. Call AuthSdk.SignInAsync.",
                 CloudCode.NotReady => "Platform achievements are not ready yet.",
                 CloudCode.StaleSession => "The player changed. Call again.",
                 CloudCode.OwnerMismatch => "The local progress belongs to a different platform player.",
