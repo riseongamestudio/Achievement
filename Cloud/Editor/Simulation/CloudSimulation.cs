@@ -11,7 +11,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace RiseOn.Achievement.Cloud.Editor {
     internal enum CloudScenario { Success, Offline, Quota, LostAcknowledgment }
-    [FilePath("Library/RiseOn/AchievementCloudSimulation.asset", FilePathAttribute.Location.ProjectFolder)]
+    [FilePath("UserSettings/RiseOn/AchievementCloudSimulation.asset", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class CloudSimulationSettings : ScriptableSingleton<CloudSimulationSettings> {
         [SerializeField] internal CloudScenario outcome;
         [SerializeField] internal int sortingOrder = 31000;

@@ -2,6 +2,10 @@
 
 Release documentation records the current behavior and migration facts for this version.
 
+## [6.0.6] - 2026-12-28
+
+- Editor only: the simulated achievements moved from `Library` to `UserSettings/RiseOn`, so deleting `Library` no longer loses it. It starts over once.
+
 ## [6.0.5] - 2026-12-25
 
 - Android: the native achievements screen opens. The activity it needs was missing from builds.
