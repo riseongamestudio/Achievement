@@ -23,7 +23,7 @@ Synchronize committed achievements from `com.riseon.achievement` with Play Games
 | `com.riseon.auth` | Automatic, RiseOn registry | Signed-in player. Brings Google Play Games on Android |
 | `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
 | `com.riseon.core` | Automatic, RiseOn registry | Settings pages |
-| `com.annulusgames.lit-motion` | Automatic, OpenUPM registry | Animation |
+| `com.riseon.platform` | Automatic, RiseOn registry | Editor system-screen host |
 | `com.unity.nuget.newtonsoft-json` | Automatic, Unity registry | JSON |
 
 Apple GameKit and Apple Core packages are needed only for iOS builds.
@@ -40,7 +40,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.achievement.cloud": "6.0.6"
+    "com.riseon.achievement.cloud": "6.1.0"
   }
 }
 ```
@@ -102,3 +102,5 @@ Core exposes typed project-local authoring actions with empty `{}` input:
 Writes require an unmodified preview, current revision and Core mutation scope outside Play mode. Settings must be unique persistent project-owned Resources assets. Modified generated source/assemblies, unknown or duplicate snapshot fields, foreign source/assembly files in the generated directory, and occupied `.staged` paths fail closed. Readback verifies every reviewed output. Temporary `.staged` files are confined beside the reviewed generated files and removed by the writer. Creating settings saves that asset only; unrelated dirty assets are retained. No action reads player saves, signs in, starts runtime SDKs, contacts native/cloud services, sends progress or edits caller scripts, Bootstrap, Data preservation, simulation or console configuration.
 
 Cloud requires the canonical Core catalog to be applied first. Explicit IDs, constants and banner policy use the existing binding generator. If a prior key/constant or its assembly can no longer be resolved to reconstruct the old binding, reconcile it through the editor first. Core progress and receipt state are retained; this action publishes no remote configuration.
+
+In Play mode, Show opens a platform achievement stand-in with the local entries. Android follows the captured white Play Games screen; iOS follows [Apple's current Game Center overlay](https://developer.apple.com/design/human-interface-guidelines/game-center). The shared Platform host owns its presentation.

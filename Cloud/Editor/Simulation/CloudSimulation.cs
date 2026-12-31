@@ -4,8 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
-using LitMotion;
-using LitMotion.Editor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -14,7 +12,6 @@ namespace RiseOn.Achievement.Cloud.Editor {
     [FilePath("UserSettings/RiseOn/AchievementCloudSimulation.asset", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class CloudSimulationSettings : ScriptableSingleton<CloudSimulationSettings> {
         [SerializeField] internal CloudScenario outcome;
-        [SerializeField] internal int sortingOrder = 31000;
         [SerializeField] internal List<SimulationRow> rows = new();
         internal void Store() { Save(true); }
     }
@@ -25,11 +22,8 @@ namespace RiseOn.Achievement.Cloud.Editor {
     [InitializeOnLoad]
     internal sealed class CloudSimulation : ICloudPlatform {
         private static readonly List<CloudSimulation> instances = new();
-        private GameObject host;
-        private PanelSettings panel;
+        private AchievementStandIn screen;
         private UniTaskCompletionSource<Result<CloudCode>> showing;
-        private MotionHandle fade;
-        private bool closing;
         static CloudSimulation() {
             Install(); AssemblyReloadEvents.beforeAssemblyReload += Stop;
             EditorApplication.playModeStateChanged += value => { if (value is PlayModeStateChange.ExitingPlayMode) Stop(); if (value is PlayModeStateChange.EnteredPlayMode) Install(); };
@@ -60,32 +54,21 @@ namespace RiseOn.Achievement.Cloud.Editor {
             return UniTask.FromResult(new NativeLoad(CloudResults.Of(CloudCode.Success, "Load"), rows));
         }
         public UniTask<Result<CloudCode>> Show() {
-            if (!Application.isPlaying) return UniTask.FromResult(CloudResults.Of(CloudCode.NotReady, "Show", message: "Enter Play Mode to open the UIDocument simulation."));
+            if (!Application.isPlaying) return UniTask.FromResult(CloudResults.Of(CloudCode.NotReady, "Show", message: "Enter Play Mode to open achievements."));
             if (showing != null || instances.Any(value => value != this && value.showing != null)) return UniTask.FromResult(CloudResults.Of(CloudCode.Busy, "Show"));
-            showing = new(); closing = false;
-            host = new GameObject("Achievement.Cloud simulation (Editor only)"); host.SetActive(false); UnityEngine.Object.DontDestroyOnLoad(host);
-            panel = ScriptableObject.CreateInstance<PanelSettings>(); panel.sortingOrder = CloudSimulationSettings.instance.sortingOrder;
-            panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Packages/com.riseon.achievement.cloud/Editor/Simulation/CloudSimulation.tss");
-            var document = host.AddComponent<UIDocument>(); document.panelSettings = panel; host.SetActive(true);
-            var root = document.rootVisualElement; root.style.position = Position.Absolute; root.style.left = root.style.right = 24; root.style.top = 80;
-            root.style.paddingLeft = root.style.paddingRight = root.style.paddingTop = root.style.paddingBottom = 12;
-            root.style.backgroundColor = EditorGUIUtility.isProSkin ? new Color(.16f,.16f,.16f,.98f) : new Color(.92f,.92f,.92f,.98f); root.style.color = EditorGUIUtility.isProSkin ? Color.white : Color.black;
-            RiseOn.Core.UIToolkitTheme.Apply(root, EditorGUIUtility.isProSkin);
-            root.Add(new Label("ACHIEVEMENTS · Editor simulation"));
-            foreach (var row in AchievementSdk.Load().Entries) root.Add(new Label($"{row.Key.Name}: local {row.Steps}/{row.Key.Target}"));
-            root.Add(new Button(() => {
-                if (closing) return;
-                closing = true; root.SetEnabled(false); if (fade.IsActive()) fade.Cancel();
-                fade = LMotion.Create(root.resolvedStyle.opacity, 0f, .2f).WithScheduler(EditorMotionScheduler.Update).WithOnComplete(() => Finish(CloudResults.Of(CloudCode.Closed, "Show"))).Bind(value => root.style.opacity = value);
-            }) { text = "Close" });
-            root.style.opacity = 0;
-            fade = LMotion.Create(0f, 1f, .2f).WithScheduler(EditorMotionScheduler.Update).Bind(value => root.style.opacity = value);
+            showing = new();
+            screen = new AchievementStandIn(AchievementSdk.Load().Entries);
+            Wait(screen).Forget();
             return showing.Task;
+
+            async UniTaskVoid Wait(AchievementStandIn opened) {
+                await opened.ShowAsync();
+                if (ReferenceEquals(opened, screen)) Finish(CloudResults.Of(CloudCode.Closed, "Show"));
+            }
         }
         private void Finish(Result<CloudCode> result) {
-            if (fade.IsActive()) fade.Cancel(); if (host != null) Destroy(host); if (panel != null) Destroy(panel); host = null; panel = null;
+            screen?.Dismiss(); screen = null;
             var completion = showing; showing = null; completion?.TrySetResult(result);
-            static void Destroy(UnityEngine.Object value) { if (Application.isPlaying) UnityEngine.Object.Destroy(value); else UnityEngine.Object.DestroyImmediate(value); }
         }
         public void Dispose() { Finish(CloudResults.Of(CloudCode.Stopped, "Show")); instances.Remove(this); }
     }

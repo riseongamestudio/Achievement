@@ -40,8 +40,6 @@ namespace RiseOn.Achievement.Cloud.Tests {
             editor.GetType("RiseOn.Auth.Editor.AuthSimulation").GetMethod("Install", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
             if (error != null) throw error;
             static async Task Check() {
-                // Auth's overlay is a separate package view; this fixture exercises its real session without that view.
-                typeof(AuthSdk).GetField("editorStarted", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, null);
                 var progress = new ProgressAchievementKey(new Guid("d951d72386dc4cf1a50ac5e94991c84d"), "CloudSimulationProgress", 2, false);
                 var stateKey = new DataKey<AchievementState>(new Guid("7c9f6aaf0d4a4c8b8c5f0a3c9f1b2e77"), "CloudSimulationState", 1);
                 await using var save = await TestSave.OpenAsync(stateKey);
@@ -64,8 +62,8 @@ namespace RiseOn.Achievement.Cloud.Tests {
                     Assert.IsTrue((await simulation.Report(mapping, 2, false)).IsSuccess);
                     var loaded = await simulation.Load(true); Assert.AreEqual("EditorSimulation", loaded.values.First().source);
                     var showing = simulation.Show(); Assert.AreEqual(CloudCode.Busy, (await simulation.Show()).Code);
-                    var host = GameObject.Find("Achievement.Cloud simulation (Editor only)"); Assert.IsNotNull(host);
-                    var document = host.GetComponent<UIDocument>(); Assert.IsNotNull(document); Assert.AreEqual(31000, document.panelSettings.sortingOrder);
+                    var host = GameObject.Find("RiseOn Platform Stand-ins"); Assert.IsNotNull(host);
+                    var document = host.GetComponent<UIDocument>(); Assert.IsNotNull(document);
                     Assert.IsNotNull(document.rootVisualElement.Q<Button>());
                     // Dispose ends the pending native-like waiter and releases owned UI resources.
                     simulation.Dispose(); Assert.AreEqual(CloudCode.Stopped, (await showing).Code);

@@ -10,10 +10,10 @@
     "RiseOn.Data",
     "RiseOn.Bootstrap",
     "RiseOn.Core.Editor",
-    "LitMotion",
-    "LitMotion.Editor",
     "RiseOn.Core",
-    "RiseOn.Auth.Editor"
+    "RiseOn.Auth.Editor",
+    "RiseOn.Platform",
+    "RiseOn.Platform.Platforms.Editor"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR_4_1"

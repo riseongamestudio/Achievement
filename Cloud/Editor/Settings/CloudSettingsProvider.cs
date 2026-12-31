@@ -80,8 +80,6 @@ namespace RiseOn.Achievement.Cloud.Editor {
                     if (section.Open) {
                         var fixture = CloudSimulationSettings.instance;
                         ChoiceFieldUtility.Enum(new GUIContent("Report outcome"), fixture.outcome, value => { Undo.RecordObject(fixture, "Change achievement simulation"); fixture.outcome = value; fixture.Store(); });
-                        var order = EditorGUILayout.IntField("Sorting order", fixture.sortingOrder);
-                        if (order != fixture.sortingOrder) { Undo.RecordObject(fixture, "Change simulation sorting order"); fixture.sortingOrder = order; fixture.Store(); }
                         if (GUILayout.Button("Open Auth simulation")) SettingsService.OpenProjectSettings("Project/RiseOn/Auth");
                         if (GUILayout.Button("Open local fixture")) SettingsService.OpenProjectSettings("Project/RiseOn/Achievement");
                         if (GUILayout.Button("Retry pending")) RunAsync(this, async () => (await AchievementCloudSdk.RetryPendingAsync()).ToString());

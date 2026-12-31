@@ -2,6 +2,10 @@
 
 Release documentation records the current behavior and migration facts for this version.
 
+## [6.1.0] - 2026-12-31
+
+- Replace the developer achievement panel with Play Games and Game Center stand-ins populated from the current local entries. Platform owns the Editor presentation and order; remove the separate simulation order setting.
+
 ## [6.0.6] - 2026-12-28
 
 - Editor only: the simulated achievements moved from `Library` to `UserSettings/RiseOn`, so deleting `Library` no longer loses it. It starts over once.
