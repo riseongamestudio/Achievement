@@ -2,6 +2,10 @@
 
 Release documentation records the current behavior and migration facts for this version.
 
+## [6.1.1] - 2027-01-01
+
+- Editor: rows and badges of the simulated Game Center screen keep their captured strength in a Linear project with Platform 1.8.1.
+
 ## [6.1.0] - 2026-12-31
 
 - Replace the developer achievement panel with Play Games and Game Center stand-ins populated from the current local entries. Platform owns the Editor presentation and order; remove the separate simulation order setting.

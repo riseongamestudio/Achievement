@@ -81,7 +81,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             var badge = Text(Mathf.RoundToInt(percent * 100) + "%", 17, Look.IsIOS ? Color.white : new Color(0, .5f, .38f), true);
             badge.style.width = badge.style.height = 56;
             badge.style.unityTextAlign = TextAnchor.MiddleCenter;
-            Border(badge, 4, Look.IsIOS ? new Color(1, 1, 1, .35f) : new Color(.7f, .87f, .81f));
+            Border(badge, 4, Look.IsIOS ? PlatformLook.Clear(1, .35f, .4f) : new Color(.7f, .87f, .81f));
             Round(badge, 28, 28);
             var title = Text(entry.Key.Name, 20, ink, Look.IsIOS);
             var progress = Text(entry.Steps + " / " + entry.Key.Target, 17, ink);
@@ -91,7 +91,7 @@ namespace RiseOn.Achievement.Cloud.Editor {
             var row = Look.IsIOS ? Column(badge, words) : Row(badge, words);
             Pad(row, 40, 12);
             if (Look.IsIOS) {
-                row.style.backgroundColor = new Color(1, 1, 1, .14f);
+                row.style.backgroundColor = PlatformLook.Clear(1, .14f, .3f);
                 row.style.width = 172;
                 row.style.minHeight = 270;
                 row.style.marginLeft = 20;
